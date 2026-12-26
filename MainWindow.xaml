@@ -1,15 +1,18 @@
 <Window x:Class="A10aPrintStudio.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="A10a Print Studio — Stampa Diretta USB"
-        Width="1180" Height="790"
-        MinWidth="980" MinHeight="680"
+        xmlns:controls="clr-namespace:A10aPrintStudio.Controls"
+        Title="A10a Print Studio"
+        Width="1240" Height="820"
+        MinWidth="1020" MinHeight="700"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BgCanvasBrush}"
-        FontFamily="Segoe UI Variable, Segoe UI"
+        Background="{StaticResource DeskBgBrush}"
+        FontFamily="{StaticResource UiFont}"
+        Foreground="{StaticResource InkPrimaryBrush}"
         AllowDrop="True"
         Drop="Window_Drop"
         DragOver="Window_DragOver"
+        PreviewKeyDown="Window_PreviewKeyDown"
         Closing="Window_Closing">
 
     <Grid>
@@ -21,9 +24,9 @@
         </Grid.RowDefinitions>
 
         <!-- ============================================================= -->
-        <!-- ROW 0: PERSISTENT LIVE HARDWARE HEADER                        -->
+        <!-- ROW 0: MINIMALIST HARDWARE HEADER & 4-STEP SEGMENTED STEPPER  -->
         <!-- ============================================================= -->
-        <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+        <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1" Padding="22,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -31,235 +34,455 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Brand -->
+                <!-- Left: Braun / TE Identity -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource AccentBrush}" Margin="0,0,12,0">
-                        <TextBlock Text="A10" Foreground="White" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Width="32" Height="32" CornerRadius="9" Background="{StaticResource ObsidianBrush}" Margin="0,0,11,0">
+                        <Ellipse Width="10" Height="10" Fill="{StaticResource SignalOrangeBrush}"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="A10a Print Studio" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <Border Background="{StaticResource AccentSoftBrush}" CornerRadius="6" Padding="7,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="USB DIRETTO • NO SPOOLER" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="A10a Studio" FontFamily="{StaticResource DisplayFont}" FontSize="16.5" FontWeight="Bold" Foreground="{StaticResource InkPrimaryBrush}"/>
+                            <Border Background="{StaticResource WellBgBrush}" CornerRadius="5" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="DIRECT USB" Style="{StaticResource MicroLabel}" FontSize="9" Foreground="{StaticResource InkSecondaryBrush}"/>
                             </Border>
                         </StackPanel>
-                        <TextBlock Text="Wizard guidato anti-blocco per etichette in rotolo e documenti A4" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+                        <TextBlock x:Name="DailyCounterText" Text="203 DPI · Zero Spooler" FontSize="11" Foreground="{StaticResource InkMutedBrush}"/>
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Live Hardware Telemetry Pill -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border x:Name="TopStatusPill" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="18" Padding="12,6" Margin="0,0,10,0">
+                <!-- Center: 4-Step Tactile Segmented Stepper -->
+                <Border Grid.Column="1" Style="{StaticResource RecessedWell}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="NavBtn0" Tag="0" Click="StepNav_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0">
+                            <Border x:Name="NavPill0" CornerRadius="9" Padding="14,7">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="NavNum0" Text="01" Style="{StaticResource MicroLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="NavLbl0" Text="Carta &amp; Simulatore" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+                        <Button x:Name="NavBtn1" Tag="1" Click="StepNav_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0">
+                            <Border x:Name="NavPill1" CornerRadius="9" Padding="14,7">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="NavNum1" Text="02" Style="{StaticResource MicroLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="NavLbl1" Text="File &amp; Coda" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+                        <Button x:Name="NavBtn2" Tag="2" Click="StepNav_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0">
+                            <Border x:Name="NavPill2" CornerRadius="9" Padding="14,7">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="NavNum2" Text="03" Style="{StaticResource MicroLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="NavLbl2" Text="Layout &amp; Anteprima" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+                        <Button x:Name="NavBtn3" Tag="3" Click="StepNav_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0">
+                            <Border x:Name="NavPill3" CornerRadius="9" Padding="14,7">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="NavNum3" Text="04" Style="{StaticResource MicroLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="NavLbl3" Text="Stampa &amp; Ripetizione" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right: Clickable Live Hardware Capsule -->
+                <Button Grid.Column="2" Click="ToggleDiagnosticsDrawer_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0"
+                        ToolTip="Clicca per aprire diagnostica USB, batteria, anti-standby e sblocco Spooler">
+                    <Border x:Name="HardwarePill" Background="{StaticResource WellBgBrush}" BorderBrush="{StaticResource HairlineStrongBrush}" BorderThickness="1" CornerRadius="20" Padding="13,7">
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse x:Name="TopStatusDot" Width="10" Height="10" Fill="#94A3B8" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TopStatusText" Text="Controllo USB..." FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            <Ellipse x:Name="HardwareLedDot" Width="9" Height="9" Fill="#9CA3AF" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="HardwarePillStatus" Text="Controllo USB..." FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}" VerticalAlignment="Center"/>
+                            <Border Width="1" Height="13" Background="{StaticResource HairlineStrongBrush}" Margin="10,0"/>
+                            <TextBlock x:Name="HardwarePillBattery" Text="—" Style="{StaticResource MonoValue}" FontSize="11.5" VerticalAlignment="Center"/>
+                            <TextBlock Text=" ▾" FontSize="11" Foreground="{StaticResource InkMutedBrush}" VerticalAlignment="Center" Margin="3,0,0,0"/>
                         </StackPanel>
                     </Border>
+                </Button>
+            </Grid>
+        </Border>
 
-                    <Border Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="11,6" Margin="0,0,10,0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Batteria: " FontSize="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TopBatteryText" Text="—" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
+        <!-- ============================================================= -->
+        <!-- ROW 1: COLLAPSIBLE HARDWARE DIAGNOSTICS DRAWER                -->
+        <!-- ============================================================= -->
+        <Border x:Name="DiagnosticsDrawer" Grid.Row="1" Background="#FAF9F6" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1" Padding="24,14" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                    <CheckBox x:Name="KeepAliveCheck" Content="Anti-Standby" IsChecked="True" VerticalAlignment="Center" Margin="0,0,10,0"
-                              FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
-                              ToolTip="Invia un leggero ping di stato ogni 20 s per ridurre lo standby automatico durante il lavoro"
-                              Checked="KeepAliveCheck_Changed" Unchecked="KeepAliveCheck_Changed"/>
+                <StackPanel Grid.Column="0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock x:Name="DiagTitle" Text="Stato Hardware A10a" FontWeight="Bold" FontSize="14"/>
+                        <TextBlock x:Name="DiagMeta" Text="" Style="{StaticResource MonoValue}" FontSize="11.5" Foreground="{StaticResource InkMutedBrush}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock x:Name="DiagDetail" Text="Comunicazione diretta USBPRINT (VID_353D / PID_1341)." FontSize="12.5" Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <CheckBox x:Name="KeepAliveSwitch" Style="{StaticResource PillSwitch}" Content="Anti-Standby (ping leggero)" IsChecked="True" Margin="0,0,22,0"
+                                  Checked="SettingSwitch_Changed" Unchecked="SettingSwitch_Changed"/>
+                        <CheckBox x:Name="SoundSwitch" Style="{StaticResource PillSwitch}" Content="Segnale acustico a fine stampa" IsChecked="True"
+                                  Checked="SettingSwitch_Changed" Unchecked="SettingSwitch_Changed"/>
+                    </StackPanel>
+                </StackPanel>
 
-                    <Button Content="Aggiorna" Style="{StaticResource SecondaryButton}" Padding="10,5" FontSize="12" Click="RefreshTelemetry_Click"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Svuota Coda Windows" Style="{StaticResource SubtleButton}" Click="ClearSpooler_Click" Margin="0,0,8,0"/>
+                    <Button Content="Ricontrolla USB" Style="{StaticResource ObsidianButton}" Click="RefreshTelemetry_Click" Margin="0,0,8,0"/>
+                    <Button Content="✕" Style="{StaticResource SubtleButton}" Padding="10,8" Click="ToggleDiagnosticsDrawer_Click"/>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- ============================================================= -->
-        <!-- ROW 1: 5-STEP CLICKABLE PROGRESS STEPPER                      -->
+        <!-- ROW 2: 4-STEP STUDIO WORKSPACE                                -->
         <!-- ============================================================= -->
-        <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="20,10">
-            <UniformGrid Columns="5">
-                <Button x:Name="StepBtn0" Click="StepNav_Click" Tag="0" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="4">
-                    <Border x:Name="StepPill0" CornerRadius="9" Padding="10,7" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Border x:Name="StepBadge0" Width="22" Height="22" CornerRadius="11" Margin="0,0,8,0">
-                                <TextBlock x:Name="StepNum0" Text="1" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Grid Grid.Row="2" Margin="24,18">
+
+            <!-- ================= STEP 1: CARTA & SIMULATORE FISICO ================= -->
+            <ScrollViewer x:Name="StepView0" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="1120">
+                    <!-- Quick Start Scenario Row -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0" Click="ScenarioRoll55_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <Border x:Name="ScenarioCardRoll" Style="{StaticResource MinimalCard}" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="SCENARIO 01" Style="{StaticResource MicroLabel}" Foreground="{StaticResource SignalOrangeBrush}"/>
+                                    <TextBlock Text="Rotolo Adesivo 55 mm" FontWeight="Bold" FontSize="14.5" Margin="0,4,0,2"/>
+                                    <TextBlock Text="Posizione calibrata X=81,5 mm · striscia continua con tagli" FontSize="11.5" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
                             </Border>
-                            <TextBlock x:Name="StepLbl0" Text="Stampante" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"/>
+                        </Button>
+
+                        <Button Grid.Column="2" Click="ScenarioA4Doc_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <Border x:Name="ScenarioCardA4" Style="{StaticResource MinimalCard}" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="SCENARIO 02" Style="{StaticResource MicroLabel}"/>
+                                    <TextBlock Text="Documento / Manuale A4" FontWeight="Bold" FontSize="14.5" Margin="0,4,0,2"/>
+                                    <TextBlock Text="Intera testina 204 mm · supporto Fronte/Retro guidato PDF" FontSize="11.5" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+
+                        <Button Grid.Column="4" Click="ScenarioScaleA4_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <Border x:Name="ScenarioCardScale" Style="{StaticResource MinimalCard}" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="SCENARIO 03" Style="{StaticResource MicroLabel}"/>
+                                    <TextBlock Text="Etichetta in Scala % su A4" FontWeight="Bold" FontSize="14.5" Margin="0,4,0,2"/>
+                                    <TextBlock Text="Stampa al 30%, 90%, 175%, 250% centrata su foglio A4" FontSize="11.5" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+
+                        <Button x:Name="QuickRecentBtn" Grid.Column="6" Click="QuickReplayLast_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <Border Style="{StaticResource MinimalCard}" Padding="16,14" Background="#FAF9F6">
+                                <StackPanel>
+                                    <TextBlock Text="RISTAMPA RAPIDA" Style="{StaticResource MicroLabel}" Foreground="{StaticResource LedGreenBrush}"/>
+                                    <TextBlock x:Name="QuickRecentTitle" Text="Nessuna recente" FontWeight="Bold" FontSize="14.5" Margin="0,4,0,2" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="QuickRecentSub" Text="Dopo la prima stampa potrai rilanciarla in 1 click" FontSize="11.5" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+                    </Grid>
+
+                    <!-- Main Interactive Hardware Simulator Card -->
+                    <Border Style="{StaticResource MinimalCard}" Padding="20" Margin="0,0,0,14">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="SIMULATORE FISICO A10a · POSIZIONAMENTO INTERATTIVO" Style="{StaticResource MicroLabel}"/>
+                                    <TextBlock Text="Trascina la carta nella fessura o sposta i bordi arancioni per allinearla al tuo rotolo reale" FontSize="14" FontWeight="SemiBold" Margin="0,3,0,0"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <CheckBox x:Name="ShowSimRulerSwitch" Style="{StaticResource PillSwitch}" Content="Righello simulato" IsChecked="True" Margin="0,0,14,0"
+                                              Checked="SimRulerSwitch_Changed" Unchecked="SimRulerSwitch_Changed"/>
+                                    <Button x:Name="PrintRulerBtn" Content="Stampa Righello Reale (0–200 mm)" Style="{StaticResource SignalButton}" Padding="14,8" FontSize="12" Click="PrintCalibrationRuler_Click"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Bespoke Interactive A10a Hardware Simulator -->
+                            <controls:A10aHardwareSimulator x:Name="HardwareSim" Height="246"/>
+
+                            <TextBlock x:Name="CalibrationStatusText" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SignalOrangeBrush}" Margin="0,8,0,0" Visibility="Collapsed" TextWrapping="Wrap"/>
+
+                            <!-- Synchronized Numeric Controls + Ruler Read Inputs -->
+                            <Grid Margin="0,16,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="BORDO SX (MM)" Style="{StaticResource MicroLabel}" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="EdgeLeftBox" Style="{StaticResource MinimalTextBox}" TextChanged="EdgeBounds_Changed"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="BORDO DX (MM)" Style="{StaticResource MicroLabel}" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="EdgeRightBox" Style="{StaticResource MinimalTextBox}" TextChanged="EdgeBounds_Changed"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="CENTRO X (MM)" Style="{StaticResource MicroLabel}" Margin="0,0,0,5"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0" Content="−" Style="{StaticResource SubtleButton}" Padding="8,5" Margin="0,0,3,0" Click="NudgeCenterLeft_Click"/>
+                                        <TextBox x:Name="CenterXBox" Grid.Column="1" Style="{StaticResource MinimalTextBox}" TextChanged="ProfileNumeric_Changed"/>
+                                        <Button Grid.Column="2" Content="+" Style="{StaticResource SubtleButton}" Padding="8,5" Margin="3,0,0,0" Click="NudgeCenterRight_Click"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock Text="AREA UTILE (MM)" Style="{StaticResource MicroLabel}" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="PrintableWidthBox" Style="{StaticResource MinimalTextBox}" TextChanged="ProfileNumeric_Changed"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="8">
+                                    <TextBlock Text="SPAZIO TAGLIO" Style="{StaticResource MicroLabel}" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="GapBox" Style="{StaticResource MinimalTextBox}" TextChanged="ProfileNumeric_Changed"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="10">
+                                    <TextBlock Text="AVANZ. STRAPPO" Style="{StaticResource MicroLabel}" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="BottomFeedBox" Style="{StaticResource MinimalTextBox}" TextChanged="ProfileNumeric_Changed"/>
+                                </StackPanel>
+                            </Grid>
                         </StackPanel>
                     </Border>
-                </Button>
 
-                <Button x:Name="StepBtn1" Click="StepNav_Click" Tag="1" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="4">
-                    <Border x:Name="StepPill1" CornerRadius="9" Padding="10,7" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Border x:Name="StepBadge1" Width="22" Height="22" CornerRadius="11" Margin="0,0,8,0">
-                                <TextBlock x:Name="StepNum1" Text="2" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock x:Name="StepLbl1" Text="Carta &amp; Calibrazione" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"/>
-                        </StackPanel>
+                    <!-- Saved Paper Profiles Strip -->
+                    <Border Style="{StaticResource MinimalCard}" Padding="16,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="PROFILI SALVATI" Style="{StaticResource MicroLabel}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+
+                            <ListBox x:Name="ProfilesStrip" Grid.Column="1" BorderThickness="0" Background="Transparent"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                     SelectionChanged="ProfilesStrip_SelectionChanged">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0,0,8,4"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Bd" Background="{StaticResource WellBgBrush}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="9" Padding="11,6" Cursor="Hand">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SignalOrangeSoftBrush}"/>
+                                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource SignalOrangeBrush}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"/>
+                                            <TextBlock Text="{Binding SummaryLine}" Style="{StaticResource MonoValue}" FontSize="10.5" Foreground="{StaticResource InkMutedBrush}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                <Button Content="+ Salva Attuale" Style="{StaticResource SubtleButton}" Padding="11,6" FontSize="12" Click="SaveNewProfile_Click" Margin="0,0,6,0"/>
+                                <Button x:Name="DeleteProfileBtn" Content="Elimina" Style="{StaticResource DangerSubtleButton}" Padding="10,6" FontSize="12" Click="DeleteProfile_Click"/>
+                            </StackPanel>
+                        </Grid>
                     </Border>
-                </Button>
+                </StackPanel>
+            </ScrollViewer>
 
-                <Button x:Name="StepBtn2" Click="StepNav_Click" Tag="2" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="4">
-                    <Border x:Name="StepPill2" CornerRadius="9" Padding="10,7" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Border x:Name="StepBadge2" Width="22" Height="22" CornerRadius="11" Margin="0,0,8,0">
-                                <TextBlock x:Name="StepNum2" Text="3" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock x:Name="StepLbl2" Text="File &amp; Coda" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-                </Button>
+            <!-- ================= STEP 2: FILE, APPUNTI & CRONOLOGIA ================= -->
+            <Grid x:Name="StepView1" Visibility="Collapsed" MaxWidth="1120">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="310"/>
+                </Grid.ColumnDefinitions>
 
-                <Button x:Name="StepBtn3" Click="StepNav_Click" Tag="3" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="4">
-                    <Border x:Name="StepPill3" CornerRadius="9" Padding="10,7" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Border x:Name="StepBadge3" Width="22" Height="22" CornerRadius="11" Margin="0,0,8,0">
-                                <TextBlock x:Name="StepNum3" Text="4" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock x:Name="StepLbl3" Text="Layout &amp; Anteprima" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-                </Button>
-
-                <Button x:Name="StepBtn4" Click="StepNav_Click" Tag="4" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="4">
-                    <Border x:Name="StepPill4" CornerRadius="9" Padding="10,7" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Border x:Name="StepBadge4" Width="22" Height="22" CornerRadius="11" Margin="0,0,8,0">
-                                <TextBlock x:Name="StepNum4" Text="5" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock x:Name="StepLbl4" Text="Stampa &amp; Ripetizione" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-                </Button>
-            </UniformGrid>
-        </Border>
-
-        <!-- ============================================================= -->
-        <!-- ROW 2: WIZARD STEP CONTENT PANELS                             -->
-        <!-- ============================================================= -->
-        <Grid Grid.Row="2" Margin="22,18">
-
-            <!-- ================= STEP 1: STAMPANTE ================= -->
-            <ScrollViewer x:Name="StepPanel0" VerticalScrollBarVisibility="Auto">
-                <Grid MaxWidth="920">
+                <!-- Left: Dropzone + Active Queue -->
+                <Grid Grid.Column="0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                        <TextBlock Text="Passo 1 — Verifica Stampante A10a" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Questa app comunica direttamente con la A10a via USB bypassando lo Spooler di Windows: vede sempre il vero stato hardware anche quando il LED di ricarica inganna."
-                                   FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                    </StackPanel>
-
-                    <!-- Live Hardware Hero Card -->
-                    <Border Grid.Row="1" Style="{StaticResource StudioCard}" Margin="0,0,0,16">
+                    <!-- Clean Tactile Dropzone -->
+                    <Border Grid.Row="0" Style="{StaticResource MinimalCard}" BorderBrush="{StaticResource SignalOrangeBrush}" BorderThickness="1.5" Padding="20,16" Margin="0,0,0,14"
+                            Cursor="Hand" MouseLeftButtonUp="DropZone_Click">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Ellipse x:Name="Step1Dot" Width="14" Height="14" Fill="#94A3B8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="Step1StatusTitle" Text="Rilevamento A10a su USB..." FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                </StackPanel>
-                                <TextBlock x:Name="Step1StatusDetail" Text="Controllo interfaccia USBPRINT (VID_353D / PID_1341)..."
-                                           FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,16,14"/>
-
-                                <UniformGrid Columns="4" Margin="0,4,16,0">
-                                    <Border Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,8,0">
-                                        <StackPanel>
-                                            <TextBlock Text="MODELLO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                            <TextBlock x:Name="Step1Model" Text="—" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,8,0">
-                                        <StackPanel>
-                                            <TextBlock Text="FIRMWARE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                            <TextBlock x:Name="Step1Fw" Text="—" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,8,0">
-                                        <StackPanel>
-                                            <TextBlock Text="BATTERIA" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                            <TextBlock x:Name="Step1Batt" Text="—" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8">
-                                        <StackPanel>
-                                            <TextBlock Text="CODICE 10 FF 40" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                            <TextBlock x:Name="Step1Code" Text="—" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-                                </UniformGrid>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Trascina qui etichette PNG, JPG o manuali PDF" FontSize="15.5" FontWeight="Bold"/>
+                                <TextBlock Text="Puoi anche premere Ctrl+V ovunque per incollare uno screenshot direttamente dagli appunti." FontSize="12" Foreground="{StaticResource InkMutedBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
-
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="190">
-                                <Button Content="Ricontrolla Ora" Style="{StaticResource PrimaryButton}" Click="RefreshTelemetry_Click" Margin="0,0,0,8"/>
-                                <Button Content="Svuota Coda Windows" Style="{StaticResource SecondaryButton}" Click="ClearSpooler_Click"
-                                        ToolTip="Elimina eventuali vecchi job rimasti bloccati nella coda Windows A10a_USB"/>
-                                <TextBlock x:Name="SpoolerMsgText" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="+ Sfoglia" Style="{StaticResource ObsidianButton}" Click="BrowseFiles_Click" Margin="0,0,8,0"/>
+                                <Button Content="Incolla Ctrl+V" Style="{StaticResource SubtleButton}" Click="PasteClipboard_Click" Margin="0,0,8,0"/>
+                                <Button Content="Svuota" Style="{StaticResource SubtleButton}" Click="ClearQueue_Click"/>
                             </StackPanel>
                         </Grid>
                     </Border>
 
-                    <!-- Practical Anti-Problem Guide -->
-                    <UniformGrid Grid.Row="2" Columns="3">
-                        <Border Style="{StaticResource StudioCard}" Margin="0,0,10,0">
-                            <StackPanel>
-                                <TextBlock Text="1. Standby ogni 2 minuti" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                                <TextBlock Text="Anche se il LED resta acceso per la ricarica USB, la A10a va in standby. Puoi comunque preparare carta e file: al Passo 5 l'app aspetta automaticamente che tu prema il tasto accensione per 2-3 secondi."
-                                           FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource StudioCard}" Margin="5,0,5,0">
-                            <StackPanel>
-                                <TextBlock Text="2. Stato 0x04 / Sensore carta" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                                <TextBlock Text="Se lo stato resta fermo su 0x04 o 0x02, apri entrambi i tasti OPEN, verifica che la carta copra il sensore ottico e richiudi con decisione su entrambi i lati fino allo scatto."
-                                           FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource StudioCard}" Margin="10,0,0,0">
-                            <StackPanel>
-                                <TextBlock Text="3. Nessun blocco alla 2ª stampa" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                                <TextBlock Text="L'invio avviene a pacchetti da 4 KB controllati e attende sempre il ritorno effettivo a 0x00 prima di far partire la copia successiva. Zero blocchi dello Spooler."
-                                           FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-                    </UniformGrid>
+                    <!-- Queue List -->
+                    <Border Grid.Row="1" Style="{StaticResource MinimalCard}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <TextBlock Text="CODA DI STAMPA" Style="{StaticResource MicroLabel}"/>
+                                <TextBlock x:Name="QueueSummaryText" HorizontalAlignment="Right" Style="{StaticResource MonoValue}" FontSize="11.5" Foreground="{StaticResource SignalOrangeBrush}"/>
+                            </Grid>
+
+                            <TextBlock x:Name="EmptyQueueHint" Grid.Row="1" Text="Coda vuota — aggiungi almeno un file o incolla con Ctrl+V"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13.5" Foreground="{StaticResource InkMutedBrush}"/>
+
+                            <ListBox x:Name="QueueListBox" Grid.Row="1" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0,0,0,8"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border Background="#FAF9F6" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="12" Padding="12,10">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="54"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" Width="46" Height="46" Background="White" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="7" Padding="2">
+                                                <Image Source="{Binding Thumbnail}" Stretch="Uniform"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,10,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding FileName}" FontWeight="Bold" FontSize="13"/>
+                                                    <Border Background="{StaticResource WellBgBrush}" CornerRadius="5" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding TypeBadge}" Style="{StaticResource MicroLabel}" FontSize="9.5"/>
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding MetaSummary}" Style="{StaticResource MonoValue}" FontSize="11" Foreground="{StaticResource InkMutedBrush}" Margin="0,3,0,0"/>
+                                            </StackPanel>
+
+                                            <!-- PDF Page Range -->
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <StackPanel.Style>
+                                                    <Style TargetType="StackPanel">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPdf}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </StackPanel.Style>
+                                                <TextBlock Text="PAG." Style="{StaticResource MicroLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <TextBox Text="{Binding PageRange, UpdateSourceTrigger=PropertyChanged}" Width="66" Style="{StaticResource MinimalTextBox}" Padding="6,4" FontSize="11.5"/>
+                                            </StackPanel>
+
+                                            <!-- Copies Stepper -->
+                                            <Border Grid.Column="3" Style="{StaticResource RecessedWell}" VerticalAlignment="Center" Margin="0,0,10,0" Padding="3">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Content="−" Style="{StaticResource SubtleButton}" BorderThickness="0" Padding="9,3" Click="DecItemCopies_Click" Tag="{Binding}"/>
+                                                    <TextBlock Text="{Binding Copies}" Style="{StaticResource MonoValue}" Width="26" TextAlignment="Center" FontSize="13" VerticalAlignment="Center"/>
+                                                    <Button Content="+" Style="{StaticResource SubtleButton}" BorderThickness="0" Padding="9,3" Click="IncItemCopies_Click" Tag="{Binding}"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Reorder & Delete -->
+                                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="↑" Style="{StaticResource SubtleButton}" Padding="7,4" Margin="0,0,4,0" Click="MoveItemUp_Click" Tag="{Binding}"/>
+                                                <Button Content="↓" Style="{StaticResource SubtleButton}" Padding="7,4" Margin="0,0,6,0" Click="MoveItemDown_Click" Tag="{Binding}"/>
+                                                <Button Content="✕" Style="{StaticResource DangerSubtleButton}" Padding="8,4" Click="RemoveItem_Click" Tag="{Binding}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
                 </Grid>
-            </ScrollViewer>
 
-            <!-- ================= STEP 2: CARTA & CALIBRAZIONE ================= -->
-            <Grid x:Name="StepPanel1" Visibility="Collapsed">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="380"/>
-                    <ColumnDefinition Width="18"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Left: Profile Selection -->
-                <Border Grid.Column="0" Style="{StaticResource StudioCard}">
+                <!-- Right: Recent Prints History (1-Click Reload) -->
+                <Border Grid.Column="2" Style="{StaticResource MinimalCard}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-
                         <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                            <TextBlock Text="Profili Carta Salvati" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Scegli cosa hai caricato nella A10a (rotolo stretto o foglio A4)." FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0"/>
+                            <TextBlock Text="CRONOLOGIA RAPIDA" Style="{StaticResource MicroLabel}"/>
+                            <TextBlock Text="Ricarica in 1 click" FontSize="14" FontWeight="Bold" Margin="0,2,0,0"/>
                         </StackPanel>
 
-                        <ListBox x:Name="ProfilesListBox" Grid.Row="1" BorderThickness="0" Background="Transparent"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 SelectionChanged="ProfilesListBox_SelectionChanged">
+                        <TextBlock x:Name="EmptyHistoryHint" Grid.Row="1" Text="Le stampe completate appariranno qui per rilanciarle subito con le stesse impostazioni."
+                                   FontSize="12" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap" VerticalAlignment="Center" TextAlignment="Center"/>
+
+                        <ListBox x:Name="RecentPrintsList" Grid.Row="1" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
                                     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -268,18 +491,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="ListBoxItem">
-                                                <Border x:Name="ItemBd" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1.5" CornerRadius="10" Padding="12,10" Cursor="Hand">
-                                                    <ContentPresenter/>
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsSelected" Value="True">
-                                                        <Setter TargetName="ItemBd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
-                                                        <Setter TargetName="ItemBd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                    </Trigger>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="ItemBd" Property="BorderBrush" Value="#94A3B8"/>
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
+                                                <ContentPresenter/>
                                             </ControlTemplate>
                                         </Setter.Value>
                                     </Setter>
@@ -287,366 +499,156 @@
                             </ListBox.ItemContainerStyle>
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding SummaryLine}" FontSize="11.5" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                        <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                    </StackPanel>
+                                    <Button Click="ReplayRecentItem_Click" Tag="{Binding}" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch">
+                                        <Border Background="#FAF9F6" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" CornerRadius="10" Padding="11,9">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MonoValue}" FontSize="10.5" Foreground="{StaticResource InkMutedBrush}" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
-                            <Button Content="+ Salva Profilo" Style="{StaticResource SecondaryButton}" Click="SaveNewProfile_Click" Margin="0,0,8,0"/>
-                            <Button x:Name="DeleteProfileBtn" Content="Elimina" Style="{StaticResource DangerButton}" Click="DeleteProfile_Click"/>
-                        </StackPanel>
                     </Grid>
                 </Border>
+            </Grid>
 
-                <!-- Right: Visual Slot + Fine Tuning + 1-Click Calibration Wizard -->
-                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <!-- ================= STEP 3: STUDIO LAYOUT & ANTEPRIMA WYSIWYG ================= -->
+            <Grid x:Name="StepView2" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="385"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Control Rail (Pure Custom Minimal Controls) -->
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <!-- Visual Slot Diagram Card -->
-                        <Border Style="{StaticResource StudioCard}" Margin="0,0,0,14">
+                        <!-- Scale Control Card -->
+                        <Border Style="{StaticResource MinimalCard}" Padding="16" Margin="0,0,0,12">
                             <StackPanel>
-                                <Grid Margin="0,0,0,10">
-                                    <TextBlock Text="Posizione reale nella testina A10a (0 – 204 mm)" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <TextBlock x:Name="SlotVisualCaption" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
-                                </Grid>
+                                <TextBlock Text="SCALA E DIMENSIONE" Style="{StaticResource MicroLabel}" Margin="0,0,0,10"/>
 
-                                <Border Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Padding="12">
-                                    <Canvas x:Name="SlotDiagramCanvas" Height="96" SizeChanged="SlotDiagramCanvas_SizeChanged"/>
+                                <Border Style="{StaticResource RecessedWell}" Margin="0,0,0,10">
+                                    <UniformGrid Columns="3">
+                                        <RadioButton x:Name="ScaleFitRadio" GroupName="ScaleGrp" Style="{StaticResource SegmentedRadio}" Content="Adatta" IsChecked="True" Checked="LayoutOption_Changed"/>
+                                        <RadioButton x:Name="ScalePctRadio" GroupName="ScaleGrp" Style="{StaticResource SegmentedRadio}" Content="Scala %" Checked="LayoutOption_Changed"/>
+                                        <RadioButton x:Name="ScaleMmRadio" GroupName="ScaleGrp" Style="{StaticResource SegmentedRadio}" Content="mm Esatti" Checked="LayoutOption_Changed"/>
+                                    </UniformGrid>
                                 </Border>
 
-                                <!-- Geometry Controls -->
-                                <Grid Margin="0,14,0,0">
+                                <!-- Quick Percentage Keys -->
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button Content="30%" Style="{StaticResource ChipKeyButton}" Click="ScaleChip_Click" Tag="30"/>
+                                    <Button Content="50%" Style="{StaticResource ChipKeyButton}" Click="ScaleChip_Click" Tag="50"/>
+                                    <Button Content="75%" Style="{StaticResource ChipKeyButton}" Click="ScaleChip_Click" Tag="75"/>
+                                    <Button Content="90%" Style="{StaticResource ChipKeyButton}" Click="ScaleChip_Click" Tag="90"/>
+                                    <Button Content="100%" Style="{StaticResource ChipKeyButton}" Click="ScaleChip_Click" Tag="100"/>
+                                    <Button Content="150%" Style="{StaticResource ChipKeyButton}" Click="ScaleChip_Click" Tag="150"/>
+                                    <Button Content="175%" Style="{StaticResource ChipKeyButton}" Click="ScaleChip_Click" Tag="175"/>
+                                    <Button Content="250%" Style="{StaticResource ChipKeyButton}" Click="ScaleChip_Click" Tag="250"/>
+                                </WrapPanel>
+
+                                <Grid Margin="0,2,0,0">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-
-                                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,10">
-                                        <TextBlock Text="Larghezza fisica carta (mm)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="PaperWidthBox" Style="{StaticResource StudioTextBox}" TextChanged="ProfileField_Changed"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,10,10">
-                                        <TextBlock Text="Larghezza utile stampa (mm)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="PrintableWidthBox" Style="{StaticResource StudioTextBox}" TextChanged="ProfileField_Changed"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,10">
-                                        <TextBlock Text="Centro X carta (mm)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" Content="-1" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,4,0" Click="NudgeCenterLeft_Click" ToolTip="Sposta 1 mm a sinistra"/>
-                                            <TextBox x:Name="CenterXBox" Grid.Column="1" Style="{StaticResource StudioTextBox}" TextChanged="ProfileField_Changed"/>
-                                            <Button Grid.Column="2" Content="+1" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="4,0,0,0" Click="NudgeCenterRight_Click" ToolTip="Sposta 1 mm a destra"/>
-                                        </Grid>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,10,0">
-                                        <TextBlock Text="Margine superiore (mm)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="TopMarginBox" Style="{StaticResource StudioTextBox}" TextChanged="ProfileField_Changed"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,10,0">
-                                        <TextBlock Text="Spazio tra etichette (mm)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="GapBox" Style="{StaticResource StudioTextBox}" TextChanged="ProfileField_Changed"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="1" Grid.Column="2">
-                                        <TextBlock Text="Avanzamento finale strappo (mm)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="BottomFeedBox" Style="{StaticResource StudioTextBox}" TextChanged="ProfileField_Changed"/>
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Interactive Calibration Ruler Card -->
-                        <Border Style="{StaticResource StudioCard}" Background="#F0FDFA" BorderBrush="{StaticResource AccentBorderBrush}">
-                            <StackPanel>
-                                <TextBlock Text="Calibrazione Rapida al Millimetro (se hai spostato il rotolo)" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
-                                <TextBlock Text="1) Stampa la striscia righello da 26 mm (zero spreco carta).  2) Inserisci i due numeri visibili ai bordi sinistro e destro del rotolo.  3) Clicca Applica."
-                                           FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,12"/>
-
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="16"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="10"/>
                                         <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="12"/>
-                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-
-                                    <Button x:Name="PrintRulerBtn" Grid.Column="0" Content="Stampa Righello (0–200 mm)" Style="{StaticResource PrimaryButton}" Click="PrintCalibrationRuler_Click" VerticalAlignment="Bottom"/>
-
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="SCALA %" Style="{StaticResource MicroLabel}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="ScalePercentBox" Text="100" Style="{StaticResource MinimalTextBox}" TextChanged="LayoutOption_Changed"/>
+                                    </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Bordo SX letto (mm)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="CalLeftBox" Text="54" Style="{StaticResource StudioTextBox}"/>
+                                        <TextBlock Text="LARGHEZZA MM" Style="{StaticResource MicroLabel}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="ExactWidthBox" Text="44" Style="{StaticResource MinimalTextBox}" TextChanged="LayoutOption_Changed"/>
                                     </StackPanel>
-
-                                    <StackPanel Grid.Column="4">
-                                        <TextBlock Text="Bordo DX letto (mm)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="CalRightBox" Text="109" Style="{StaticResource StudioTextBox}"/>
-                                    </StackPanel>
-
-                                    <Button Grid.Column="6" Content="Applica Centro" Style="{StaticResource SecondaryButton}" Click="ApplyCalibration_Click" VerticalAlignment="Bottom"/>
                                 </Grid>
-                                <TextBlock x:Name="CalibrationStatusText" FontSize="12" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-            </Grid>
-
-            <!-- ================= STEP 3: FILE & CODA ================= -->
-            <Grid x:Name="StepPanel2" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <!-- Drop Zone -->
-                <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="14" Padding="24,18" Margin="0,0,0,14"
-                        Cursor="Hand" MouseLeftButtonUp="DropZone_Click">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="Trascina qui etichette o PDF (oppure clicca Sfoglia)" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Supporta PNG, JPG, BMP, WEBP e PDF multi-pagina (inclusi manuali A4 fronte/retro). Puoi aggiungere più file e impostare le copie per ciascuno."
-                                       FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="+ Aggiungi File..." Style="{StaticResource PrimaryButton}" Click="BrowseFiles_Click" Margin="0,0,8,0"/>
-                            <Button Content="Svuota Coda" Style="{StaticResource SecondaryButton}" Click="ClearQueue_Click"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- Queue List -->
-                <Border Grid.Row="1" Style="{StaticResource StudioCard}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-
-                        <Grid Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock Text="Coda Elementi da Stampare" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock x:Name="QueueSummaryText" HorizontalAlignment="Right" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
-                        </Grid>
-
-                        <TextBlock x:Name="EmptyQueueHint" Grid.Row="1" Text="Nessun file nella coda. Trascina un PNG o PDF nella finestra o clicca '+ Aggiungi File...'."
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" Foreground="{StaticResource TextMutedBrush}"/>
-
-                        <ListBox x:Name="QueueListBox" Grid.Row="1" BorderThickness="0" Background="Transparent"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem">
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                    <Setter Property="Padding" Value="0"/>
-                                    <Setter Property="Margin" Value="0,0,0,8"/>
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="ListBoxItem">
-                                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12,10">
-                                                    <ContentPresenter/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </ListBox.ItemContainerStyle>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="58"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <!-- Thumbnail -->
-                                        <Border Grid.Column="0" Width="48" Height="48" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="2">
-                                            <Image Source="{Binding Thumbnail}" Stretch="Uniform"/>
-                                        </Border>
-
-                                        <!-- Name & Metadata -->
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,12,0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding FileName}" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                <Border Background="{StaticResource AccentSoftBrush}" CornerRadius="5" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding TypeBadge}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
-                                                </Border>
-                                            </StackPanel>
-                                            <TextBlock Text="{Binding MetaSummary}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
-                                        </StackPanel>
-
-                                        <!-- PDF Page Range -->
-                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
-                                            <StackPanel.Style>
-                                                <Style TargetType="StackPanel">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsPdf}" Value="True">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </StackPanel.Style>
-                                            <TextBlock Text="Pagine:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBox Text="{Binding PageRange, UpdateSourceTrigger=PropertyChanged}" Width="72" Style="{StaticResource StudioTextBox}" Padding="6,4" FontSize="12"
-                                                     ToolTip="Es: Tutte, 1, 2, 1-2"/>
-                                        </StackPanel>
-
-                                        <!-- Copies Stepper -->
-                                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
-                                            <TextBlock Text="Copie:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <Button Content="−" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="DecItemCopies_Click" Tag="{Binding}"/>
-                                            <TextBlock Text="{Binding Copies}" Width="28" TextAlignment="Center" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center"/>
-                                            <Button Content="+" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="IncItemCopies_Click" Tag="{Binding}"/>
-                                        </StackPanel>
-
-                                        <!-- Reorder & Delete -->
-                                        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="↑" Style="{StaticResource SecondaryButton}" Padding="8,4" Margin="0,0,4,0" Click="MoveItemUp_Click" Tag="{Binding}" ToolTip="Sposta su"/>
-                                            <Button Content="↓" Style="{StaticResource SecondaryButton}" Padding="8,4" Margin="0,0,6,0" Click="MoveItemDown_Click" Tag="{Binding}" ToolTip="Sposta giù"/>
-                                            <Button Content="✕" Style="{StaticResource DangerButton}" Padding="8,4" Click="RemoveItem_Click" Tag="{Binding}" ToolTip="Rimuovi"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
-                </Border>
-            </Grid>
-
-            <!-- ================= STEP 4: LAYOUT & ANTEPRIMA ================= -->
-            <Grid x:Name="StepPanel3" Visibility="Collapsed">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="420"/>
-                    <ColumnDefinition Width="18"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Left: Controls -->
-                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <!-- Scale Card -->
-                        <Border Style="{StaticResource StudioCard}" Margin="0,0,0,12">
-                            <StackPanel>
-                                <TextBlock Text="Dimensione &amp; Scala" FontSize="14.5" FontWeight="Bold" Margin="0,0,0,10"/>
-
-                                <RadioButton x:Name="ScaleFitRadio" Content="Adatta alla larghezza utile della carta (consigliato)" IsChecked="True"
-                                             FontSize="13" Margin="0,0,0,8" Checked="LayoutOption_Changed"/>
-
-                                <RadioButton x:Name="ScalePercentRadio" Content="Scala percentuale rispetto alla dimensione originale"
-                                             FontSize="13" Margin="0,0,0,6" Checked="LayoutOption_Changed"/>
-                                <StackPanel x:Name="ScalePercentPanel" Margin="22,0,0,8">
-                                    <WrapPanel>
-                                        <Button Content="30%" Style="{StaticResource ChipButton}" Click="ScaleChip_Click" Tag="30"/>
-                                        <Button Content="50%" Style="{StaticResource ChipButton}" Click="ScaleChip_Click" Tag="50"/>
-                                        <Button Content="75%" Style="{StaticResource ChipButton}" Click="ScaleChip_Click" Tag="75"/>
-                                        <Button Content="90%" Style="{StaticResource ChipButton}" Click="ScaleChip_Click" Tag="90"/>
-                                        <Button Content="100%" Style="{StaticResource ChipButton}" Click="ScaleChip_Click" Tag="100"/>
-                                        <Button Content="150%" Style="{StaticResource ChipButton}" Click="ScaleChip_Click" Tag="150"/>
-                                        <Button Content="175%" Style="{StaticResource ChipButton}" Click="ScaleChip_Click" Tag="175"/>
-                                        <Button Content="250%" Style="{StaticResource ChipButton}" Click="ScaleChip_Click" Tag="250"/>
-                                    </WrapPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                        <TextBlock Text="Valore esatto (%):" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBox x:Name="ScalePercentBox" Text="100" Width="74" Style="{StaticResource StudioTextBox}" TextChanged="LayoutOption_Changed"/>
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <RadioButton x:Name="ScaleExactRadio" Content="Larghezza esatta personalizzata (mm)"
-                                             FontSize="13" Margin="0,0,0,6" Checked="LayoutOption_Changed"/>
-                                <StackPanel Orientation="Horizontal" Margin="22,0,0,0">
-                                    <TextBlock Text="Larghezza (mm):" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBox x:Name="ExactWidthBox" Text="44" Width="74" Style="{StaticResource StudioTextBox}" TextChanged="LayoutOption_Changed"/>
-                                </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Orientation & Batch Mode Card -->
-                        <Border Style="{StaticResource StudioCard}" Margin="0,0,0,12">
+                        <!-- Position & Orientation Card -->
+                        <Border Style="{StaticResource MinimalCard}" Padding="16" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="Orientamento &amp; Modalità Ripetizione" FontSize="14.5" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="ALLINEAMENTO &amp; OFFSET X" Style="{StaticResource MicroLabel}"/>
+                                    <TextBlock x:Name="OffsetValueLabel" Text="0.0 mm" HorizontalAlignment="Right" Style="{StaticResource MonoValue}" FontSize="11.5" Foreground="{StaticResource SignalOrangeBrush}"/>
+                                </Grid>
 
-                                <TextBlock Text="Orientamento:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="OrientationCombo" SelectedIndex="0" Padding="8,6" Margin="0,0,0,10" SelectionChanged="LayoutOption_Changed">
-                                    <ComboBoxItem Content="Automatico (lato lungo lungo il rotolo / A4)"/>
-                                    <ComboBoxItem Content="Mantieni orientamento originale"/>
-                                    <ComboBoxItem Content="Forza rotazione 90°"/>
-                                </ComboBox>
+                                <UniformGrid Columns="3" Margin="0,0,0,8">
+                                    <Button Content="◀ Bordo SX" Style="{StaticResource SubtleButton}" Padding="6,6" FontSize="11.5" Margin="0,0,4,0" Click="AlignLeft_Click"/>
+                                    <Button Content="◎ Centro" Style="{StaticResource SubtleButton}" Padding="6,6" FontSize="11.5" Margin="2,0,2,0" Click="AlignCenter_Click"/>
+                                    <Button Content="Bordo DX ▶" Style="{StaticResource SubtleButton}" Padding="6,6" FontSize="11.5" Margin="4,0,0,0" Click="AlignRight_Click"/>
+                                </UniformGrid>
 
-                                <TextBlock Text="Modalità Stampa / Batch:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="BatchModeCombo" SelectedIndex="0" Padding="8,6" Margin="0,0,0,10" SelectionChanged="LayoutOption_Changed">
-                                    <ComboBoxItem Content="Striscia Unica Continua (ideale su rotolo, zero pause)"/>
-                                    <ComboBoxItem Content="Job Separati (stampa a ripetizione 1 alla volta con check 0x00)"/>
-                                    <ComboBoxItem Content="Fronte / Retro Guidato A4 (pausa tra pagina 1 e 2)"/>
-                                </ComboBox>
+                                <Slider x:Name="OffsetSlider" Style="{StaticResource PrecisionSlider}" Minimum="-40" Maximum="40" Value="0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                        ValueChanged="OffsetSlider_ValueChanged" Margin="0,0,0,10"/>
 
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock Text="Ripeti intera coda:" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                    <Button Content="−" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="DecGlobalRepeat_Click"/>
-                                    <TextBlock x:Name="GlobalRepeatText" Text="×1" Width="36" TextAlignment="Center" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center"/>
-                                    <Button Content="+" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="IncGlobalRepeat_Click"/>
-                                </StackPanel>
-
-                                <CheckBox x:Name="CutLinesCheck" Content="Disegna linea tratteggiata di taglio tra etichette" IsChecked="True"
-                                          FontSize="12.5" Checked="LayoutOption_Changed" Unchecked="LayoutOption_Changed"/>
+                                <TextBlock Text="ORIENTAMENTO" Style="{StaticResource MicroLabel}" Margin="0,0,0,6"/>
+                                <Border Style="{StaticResource RecessedWell}">
+                                    <UniformGrid Columns="3">
+                                        <RadioButton x:Name="OrientAutoRadio" GroupName="OrientGrp" Style="{StaticResource SegmentedRadio}" Content="Auto" IsChecked="True" Checked="LayoutOption_Changed"/>
+                                        <RadioButton x:Name="OrientKeepRadio" GroupName="OrientGrp" Style="{StaticResource SegmentedRadio}" Content="Originale" Checked="LayoutOption_Changed"/>
+                                        <RadioButton x:Name="OrientRotRadio" GroupName="OrientGrp" Style="{StaticResource SegmentedRadio}" Content="Ruota 90°" Checked="LayoutOption_Changed"/>
+                                    </UniformGrid>
+                                </Border>
                             </StackPanel>
                         </Border>
 
                         <!-- Thermal Quality Card -->
-                        <Border Style="{StaticResource StudioCard}">
+                        <Border Style="{StaticResource MinimalCard}" Padding="16">
                             <StackPanel>
-                                <TextBlock Text="Qualità Termica (203 DPI)" FontSize="14.5" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <TextBlock Text="QUALITÀ TERMICA 203 DPI" Style="{StaticResource MicroLabel}" Margin="0,0,0,10"/>
 
-                                <Grid Margin="0,0,0,8">
-                                    <TextBlock Text="Densità / Calore testina" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    <TextBlock x:Name="DensityValText" Text="2 (Standard)" HorizontalAlignment="Right" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                                <!-- 5-Step Discrete Density Keys -->
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="Densità calore" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="DensityLabel" Text="2 · Standard" HorizontalAlignment="Right" Style="{StaticResource MonoValue}" FontSize="11.5" Foreground="{StaticResource SignalOrangeBrush}"/>
                                 </Grid>
-                                <Slider x:Name="DensitySlider" Minimum="0" Maximum="4" Value="2" TickFrequency="1" IsSnapToTickEnabled="True"
+                                <Border Style="{StaticResource RecessedWell}" Margin="0,0,0,12">
+                                    <UniformGrid Columns="5">
+                                        <RadioButton x:Name="Dens0" GroupName="DensGrp" Style="{StaticResource SegmentedRadio}" Content="0" Checked="DensityRadio_Changed"/>
+                                        <RadioButton x:Name="Dens1" GroupName="DensGrp" Style="{StaticResource SegmentedRadio}" Content="1" Checked="DensityRadio_Changed"/>
+                                        <RadioButton x:Name="Dens2" GroupName="DensGrp" Style="{StaticResource SegmentedRadio}" Content="2" IsChecked="True" Checked="DensityRadio_Changed"/>
+                                        <RadioButton x:Name="Dens3" GroupName="DensGrp" Style="{StaticResource SegmentedRadio}" Content="3" Checked="DensityRadio_Changed"/>
+                                        <RadioButton x:Name="Dens4" GroupName="DensGrp" Style="{StaticResource SegmentedRadio}" Content="4" Checked="DensityRadio_Changed"/>
+                                    </UniformGrid>
+                                </Border>
+
+                                <!-- Sharp vs Dither -->
+                                <Border Style="{StaticResource RecessedWell}" Margin="0,0,0,12">
+                                    <UniformGrid Columns="2">
+                                        <RadioButton x:Name="BinSharpRadio" GroupName="BinGrp" Style="{StaticResource SegmentedRadio}" Content="Nitido (Barcode)" IsChecked="True" Checked="LayoutOption_Changed"/>
+                                        <RadioButton x:Name="BinDitherRadio" GroupName="BinGrp" Style="{StaticResource SegmentedRadio}" Content="Dither (Foto)" Checked="LayoutOption_Changed"/>
+                                    </UniformGrid>
+                                </Border>
+
+                                <Grid Margin="0,0,0,3">
+                                    <TextBlock Text="Soglia nero" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="ThresholdValText" Text="175" HorizontalAlignment="Right" Style="{StaticResource MonoValue}" FontSize="11.5"/>
+                                </Grid>
+                                <Slider x:Name="ThresholdSlider" Style="{StaticResource PrecisionSlider}" Minimum="80" Maximum="235" Value="175" TickFrequency="5" IsSnapToTickEnabled="True"
                                         ValueChanged="LayoutOption_Changed" Margin="0,0,0,10"/>
 
-                                <TextBlock Text="Binarizzazione:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="BinarizationCombo" SelectedIndex="0" Padding="8,6" Margin="0,0,0,10" SelectionChanged="LayoutOption_Changed">
-                                    <ComboBoxItem Content="Nitido (ideale per Barcode, QR e Testo)"/>
-                                    <ComboBoxItem Content="Dithering Floyd-Steinberg (ideale per Foto e Sfumature)"/>
-                                </ComboBox>
-
-                                <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="Soglia nero / bianco" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    <TextBlock x:Name="ThresholdValText" Text="175" HorizontalAlignment="Right" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                                <Grid Margin="0,0,0,3">
+                                    <TextBlock Text="Contrasto" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="ContrastValText" Text="1.0×" HorizontalAlignment="Right" Style="{StaticResource MonoValue}" FontSize="11.5"/>
                                 </Grid>
-                                <Slider x:Name="ThresholdSlider" Minimum="80" Maximum="235" Value="175" TickFrequency="5" IsSnapToTickEnabled="True"
-                                        ValueChanged="LayoutOption_Changed"/>
+                                <Slider x:Name="ContrastSlider" Style="{StaticResource PrecisionSlider}" Minimum="0.6" Maximum="1.8" Value="1.0" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                        ValueChanged="LayoutOption_Changed" Margin="0,0,0,12"/>
+
+                                <CheckBox x:Name="CutLinesSwitch" Style="{StaticResource PillSwitch}" Content="Linee tratteggiate di taglio" IsChecked="True" Margin="0,0,0,8"
+                                          Checked="LayoutOption_Changed" Unchecked="LayoutOption_Changed"/>
+                                <CheckBox x:Name="InvertSwitch" Style="{StaticResource PillSwitch}" Content="Inverti bianco / nero" IsChecked="False"
+                                          Checked="LayoutOption_Changed" Unchecked="LayoutOption_Changed"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- Right: Live 1-Bit Thermal Preview -->
-                <Border Grid.Column="2" Style="{StaticResource StudioCard}">
+                <!-- Right: Interactive Thermal Output Simulator -->
+                <Border Grid.Column="2" Style="{StaticResource MinimalCard}" Padding="18">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -655,63 +657,69 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <Grid Grid.Row="0" Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock Text="Anteprima Termica Reale (1-bit • Testina 204 mm)" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="La zona bianca indica la carta caricata; la fascia grigia scura è fuori carta." FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+                        <!-- Preview Action Toolbar -->
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="SimulateFeedBtn" Content="▶ Simula Uscita Carta" Style="{StaticResource SignalButton}" Padding="13,7" FontSize="12" Click="SimulateFeed_Click"/>
+                                <TextBlock x:Name="SimStatusLabel" Text="Trascina l'etichetta a SX/DX per rifinire la posizione" FontSize="11.5" Foreground="{StaticResource InkMutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </StackPanel>
 
-                            <StackPanel x:Name="PreviewPagerPanel" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
-                                <Button Content="◀" Style="{StaticResource SecondaryButton}" Padding="8,4" Click="PrevPreviewJob_Click"/>
-                                <TextBlock x:Name="PreviewPagerText" Text="1 / 1" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Margin="8,0"/>
-                                <Button Content="▶" Style="{StaticResource SecondaryButton}" Padding="8,4" Click="NextPreviewJob_Click"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <StackPanel x:Name="PreviewPagerPanel" Orientation="Horizontal" Margin="0,0,12,0" Visibility="Collapsed">
+                                    <Button Content="◀" Style="{StaticResource SubtleButton}" Padding="7,4" Click="PrevPreviewJob_Click"/>
+                                    <TextBlock x:Name="PreviewPagerText" Text="1/2" Style="{StaticResource MonoValue}" FontSize="11.5" VerticalAlignment="Center" Margin="7,0"/>
+                                    <Button Content="▶" Style="{StaticResource SubtleButton}" Padding="7,4" Click="NextPreviewJob_Click"/>
+                                </StackPanel>
+
+                                <CheckBox x:Name="MaskSwitch" Style="{StaticResource PillSwitch}" Content="Maschera carta" IsChecked="True" FontSize="11.5" Margin="0,0,10,0"
+                                          Checked="MaskSwitch_Changed" Unchecked="MaskSwitch_Changed"/>
+
+                                <Border Style="{StaticResource RecessedWell}" Padding="2">
+                                    <UniformGrid Columns="3">
+                                        <RadioButton GroupName="ZoomGrp" Style="{StaticResource SegmentedRadio}" Content="75%" Padding="8,4" FontSize="11" Checked="ZoomPreset_Click" Tag="0.75"/>
+                                        <RadioButton GroupName="ZoomGrp" Style="{StaticResource SegmentedRadio}" Content="100%" IsChecked="True" Padding="8,4" FontSize="11" Checked="ZoomPreset_Click" Tag="1.0"/>
+                                        <RadioButton GroupName="ZoomGrp" Style="{StaticResource SegmentedRadio}" Content="150%" Padding="8,4" FontSize="11" Checked="ZoomPreset_Click" Tag="1.5"/>
+                                    </UniformGrid>
+                                </Border>
                             </StackPanel>
                         </Grid>
 
-                        <!-- Overflow Alert Banner -->
-                        <Border x:Name="OverflowBanner" Grid.Row="1" Background="{StaticResource WarnBgBrush}" BorderBrush="{StaticResource WarnBorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10" Visibility="Collapsed">
-                            <TextBlock x:Name="OverflowBannerText" Foreground="{StaticResource WarnTextBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <!-- Overflow Alert -->
+                        <Border x:Name="OverflowBanner" Grid.Row="1" Background="{StaticResource LedAmberBgBrush}" BorderBrush="#FCD34D" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
+                            <TextBlock x:Name="OverflowBannerText" Foreground="{StaticResource LedAmberBrush}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         </Border>
 
-                        <!-- Preview Canvas Container -->
-                        <Border Grid.Row="2" Background="#E2E8F0" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+                        <!-- Interactive WYSIWYG Preview Desk -->
+                        <Border Grid.Row="2" Background="{StaticResource WellBgBrush}" CornerRadius="12" ClipToBounds="True">
                             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="16">
-                                <Grid x:Name="PreviewHostGrid" HorizontalAlignment="Center" VerticalAlignment="Top">
-                                    <Border Background="White" BorderBrush="#94A3B8" BorderThickness="1">
-                                        <Grid>
-                                            <Image x:Name="PreviewImage" Width="560" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-                                            <Canvas x:Name="PreviewOverlayCanvas" IsHitTestVisible="False"/>
-                                        </Grid>
-                                    </Border>
-                                </Grid>
+                                <controls:ThermalPreviewControl x:Name="ThermalPreview" HorizontalAlignment="Center" VerticalAlignment="Top"/>
                             </ScrollViewer>
                         </Border>
 
-                        <!-- Metrics Footer -->
+                        <!-- Bottom Technical Strip -->
                         <UniformGrid Grid.Row="3" Columns="4" Margin="0,12,0,0">
-                            <Border Background="#F8FAFC" CornerRadius="8" Padding="10,7" Margin="0,0,6,0">
+                            <Border Background="#FAF9F6" CornerRadius="9" Padding="11,8" Margin="0,0,6,0">
                                 <StackPanel>
-                                    <TextBlock Text="FASCIA X STAMPA" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock x:Name="MetricXRange" Text="—" FontSize="12.5" FontWeight="Bold"/>
+                                    <TextBlock Text="FASCIA STAMPA X" Style="{StaticResource MicroLabel}"/>
+                                    <TextBlock x:Name="MetricXRange" Text="—" Style="{StaticResource MonoValue}" FontSize="12.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
-                            <Border Background="#F8FAFC" CornerRadius="8" Padding="10,7" Margin="0,0,6,0">
+                            <Border Background="#FAF9F6" CornerRadius="9" Padding="11,8" Margin="0,0,6,0">
                                 <StackPanel>
-                                    <TextBlock Text="LUNGHEZZA CARTA" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock x:Name="MetricHeight" Text="—" FontSize="12.5" FontWeight="Bold"/>
+                                    <TextBlock Text="LUNGHEZZA STRISCIA" Style="{StaticResource MicroLabel}"/>
+                                    <TextBlock x:Name="MetricHeight" Text="—" Style="{StaticResource MonoValue}" FontSize="12.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
-                            <Border Background="#F8FAFC" CornerRadius="8" Padding="10,7" Margin="0,0,6,0">
+                            <Border Background="#FAF9F6" CornerRadius="9" Padding="11,8" Margin="0,0,6,0">
                                 <StackPanel>
-                                    <TextBlock Text="DATI USB" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock x:Name="MetricBytes" Text="—" FontSize="12.5" FontWeight="Bold"/>
+                                    <TextBlock Text="PACCHETTO USB" Style="{StaticResource MicroLabel}"/>
+                                    <TextBlock x:Name="MetricBytes" Text="—" Style="{StaticResource MonoValue}" FontSize="12.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
-                            <Border Background="#F8FAFC" CornerRadius="8" Padding="10,7">
+                            <Border Background="#FAF9F6" CornerRadius="9" Padding="11,8">
                                 <StackPanel>
-                                    <TextBlock Text="TEMPO STIMATO" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock x:Name="MetricTime" Text="—" FontSize="12.5" FontWeight="Bold"/>
+                                    <TextBlock Text="DURATA STIMATA" Style="{StaticResource MicroLabel}"/>
+                                    <TextBlock x:Name="MetricTime" Text="—" Style="{StaticResource MonoValue}" FontSize="12.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
                         </UniformGrid>
@@ -719,8 +727,8 @@
                 </Border>
             </Grid>
 
-            <!-- ================= STEP 5: STAMPA & RIPETIZIONE ================= -->
-            <Grid x:Name="StepPanel4" Visibility="Collapsed" MaxWidth="940">
+            <!-- ================= STEP 4: STAMPA, RIPETIZIONE & RECOVERY ================= -->
+            <Grid x:Name="StepView3" Visibility="Collapsed" MaxWidth="1040">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -728,105 +736,154 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Pre-flight Summary -->
-                <Border Grid.Row="0" Style="{StaticResource StudioCard}" Margin="0,0,0,14">
+                <!-- 3 Tactile Batch Mode Cards -->
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0" Click="SelectBatchContinuous_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <Border x:Name="BatchCard0" Style="{StaticResource MinimalCard}" Padding="16,14">
+                            <StackPanel>
+                                <TextBlock Text="MODALITÀ 01" Style="{StaticResource MicroLabel}"/>
+                                <TextBlock Text="Striscia Unica Continua" FontWeight="Bold" FontSize="14.5" Margin="0,3,0,2"/>
+                                <TextBlock Text="Unisce tutte le copie in una striscia fluida con linee di taglio. Zero pause su rotolo." FontSize="11.5" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+
+                    <Button Grid.Column="2" Click="SelectBatchSeparate_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <Border x:Name="BatchCard1" Style="{StaticResource MinimalCard}" Padding="16,14">
+                            <StackPanel>
+                                <TextBlock Text="MODALITÀ 02" Style="{StaticResource MicroLabel}"/>
+                                <TextBlock Text="Ripetizione / Produzione" FontWeight="Bold" FontSize="14.5" Margin="0,3,0,2"/>
+                                <TextBlock Text="Stampa N copie (o ciclo continuo) con pausa strappo e check 0x00 tra ogni copia." FontSize="11.5" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+
+                    <Button Grid.Column="4" Click="SelectBatchDuplex_Click" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <Border x:Name="BatchCard2" Style="{StaticResource MinimalCard}" Padding="16,14">
+                            <StackPanel>
+                                <TextBlock Text="MODALITÀ 03" Style="{StaticResource MicroLabel}"/>
+                                <TextBlock Text="Fronte / Retro Guidato A4" FontWeight="Bold" FontSize="14.5" Margin="0,3,0,2"/>
+                                <TextBlock Text="Stampa il Fronte, si ferma per farti girare il foglio A4, poi stampa il Retro." FontSize="11.5" Foreground="{StaticResource InkMutedBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                </Grid>
+
+                <!-- Production Repeat Controls & Primary CTA -->
+                <Border Grid.Row="1" Style="{StaticResource MinimalCard}" Margin="0,0,0,14">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="Passo 5 — Stampa Diretta USB &amp; Ripetizione" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock x:Name="PreflightSummaryText" Text="Riepilogo lavoro pronto per la stampa." FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,16,0"/>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,18,0">
+                            <TextBlock x:Name="PreflightSummaryText" Text="Pronto per invio diretto USB." FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+                                    <TextBlock Text="RIPETIZIONI" Style="{StaticResource MicroLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Border Style="{StaticResource RecessedWell}" Padding="3">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="−" Style="{StaticResource SubtleButton}" BorderThickness="0" Padding="9,3" Click="DecRepeatRuns_Click"/>
+                                            <TextBlock x:Name="RepeatRunsText" Text="1" Style="{StaticResource MonoValue}" Width="28" TextAlignment="Center" FontSize="13" VerticalAlignment="Center"/>
+                                            <Button Content="+" Style="{StaticResource SubtleButton}" BorderThickness="0" Padding="9,3" Click="IncRepeatRuns_Click"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+                                    <TextBlock Text="PAUSA STRAPPO (S)" Style="{StaticResource MicroLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TearPauseBox" Text="2" Width="46" Style="{StaticResource MinimalTextBox}" Padding="6,4" TextAlignment="Center"/>
+                                </StackPanel>
+
+                                <CheckBox x:Name="ContinuousLoopSwitch" Style="{StaticResource PillSwitch}" Content="Ciclo continuo (∞ fino a Stop)" VerticalAlignment="Center"/>
+                            </StackPanel>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button x:Name="StartPrintBtn" Content="AVVIA STAMPA DIRETTA USB" Style="{StaticResource PrimaryButton}" Padding="22,12" FontSize="14.5" Click="StartPrint_Click"/>
-                            <Button x:Name="CancelPrintBtn" Content="Annulla" Style="{StaticResource DangerButton}" Padding="16,12" Margin="8,0,0,0" Visibility="Collapsed" Click="CancelPrint_Click"/>
+                            <Button x:Name="RepeatOneBtn" Content="+1 Subito" Style="{StaticResource SubtleButton}" Padding="15,12" Margin="0,0,8,0" Click="RepeatOne_Click"/>
+                            <Button x:Name="StartPrintBtn" Content="AVVIA STAMPA DIRETTA USB" Style="{StaticResource SignalButton}" Padding="24,13" FontSize="14" Click="StartPrint_Click"/>
+                            <Button x:Name="CancelPrintBtn" Content="STOP" Style="{StaticResource DangerSubtleButton}" Padding="18,13" FontSize="14" Margin="8,0,0,0" Visibility="Collapsed" Click="CancelPrint_Click"/>
                         </StackPanel>
                     </Grid>
                 </Border>
 
-                <!-- Live Print Progress / Duplex Prompt Card -->
-                <Border Grid.Row="1" Style="{StaticResource StudioCard}" Margin="0,0,0,14">
+                <!-- Live Progress + Guided Duplex + USB Auto-Recovery Banners -->
+                <Border Grid.Row="2" Style="{StaticResource MinimalCard}" Margin="0,0,0,14">
                     <StackPanel>
                         <Grid Margin="0,0,0,8">
-                            <TextBlock x:Name="PrintPhaseText" Text="Pronto. Se la A10a è in standby, clicca Avvia e poi accendila: la stampa partirà da sola."
-                                       FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
-                            <TextBlock x:Name="PrintPercentText" HorizontalAlignment="Right" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock x:Name="PrintPhaseText" Text="Pronto. Se la A10a è in standby, premi Avvia e poi tieni premuto il tasto accensione per 2-3 s."
+                                       FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="PrintPercentText" HorizontalAlignment="Right" Style="{StaticResource MonoValue}" FontSize="13" Foreground="{StaticResource SignalOrangeBrush}"/>
                         </Grid>
+                        <ProgressBar x:Name="PrintProgressBar" Style="{StaticResource CapsuleProgressBar}" Minimum="0" Maximum="100" Value="0"/>
 
-                        <ProgressBar x:Name="PrintProgressBar" Height="14" Minimum="0" Maximum="100" Value="0" Foreground="{StaticResource AccentBrush}" Background="#E2E8F0" BorderThickness="0"/>
-
-                        <!-- Guided Duplex Prompt (shown between Front and Back on GuidedDuplexA4) -->
-                        <Border x:Name="DuplexPromptBox" Background="{StaticResource AccentSoftBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1.5"
-                                CornerRadius="10" Padding="16,12" Margin="0,14,0,0" Visibility="Collapsed">
+                        <!-- Guided Duplex Prompt -->
+                        <Border x:Name="DuplexPromptBox" Background="{StaticResource SignalOrangeSoftBrush}" BorderBrush="{StaticResource SignalOrangeBrush}" BorderThickness="1.5"
+                                CornerRadius="12" Padding="16,12" Margin="0,12,0,0" Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="DuplexPromptTitle" Text="Fronte completato! Inserisci / gira il foglio A4 per il Retro" FontWeight="Bold" FontSize="14.5" Foreground="{StaticResource AccentBrush}"/>
-                                    <TextBlock Text="Quando il foglio è pronto nella fessura e la spia è fissa, clicca il pulsante qui a destra." FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="DuplexPromptTitle" Text="Fronte completato! Gira / inserisci il foglio A4 per il Retro" FontWeight="Bold" FontSize="14" Foreground="{StaticResource SignalOrangeBrush}"/>
+                                    <TextBlock Text="Quando il foglio è inserito nella fessura e pronto, premi Continua." FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="Stampa Pagina Successiva →" Style="{StaticResource PrimaryButton}" Click="ContinueDuplex_Click" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="Stampa Pagina Successiva →" Style="{StaticResource ObsidianButton}" Click="ContinueDuplex_Click" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- USB Disconnect Auto-Recovery Banner -->
+                        <Border x:Name="RecoveryBanner" Background="{StaticResource LedAmberBgBrush}" BorderBrush="#FCD34D" BorderThickness="1.5"
+                                CornerRadius="12" Padding="16,12" Margin="0,12,0,0" Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="RecoveryTitle" Text="Connessione USB interrotta — nessuna copia persa" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource LedAmberBrush}"/>
+                                    <TextBlock x:Name="RecoveryDetail" Text="Riaccendi la A10a e clicca Riprendi per continuare esattamente dal punto interrotto." FontSize="12" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Riprendi da qui →" Style="{StaticResource SignalButton}" Click="ResumePrint_Click" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
                     </StackPanel>
                 </Border>
 
-                <!-- Quick Repeat Bar -->
-                <Border Grid.Row="2" Style="{StaticResource StudioCard}" Background="#F8FAFC" Margin="0,0,0,14">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="Stampa a Ripetizione Rapida" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Ristampa subito lo stesso lavoro 1 o più volte di fila — ogni copia attende il ritorno reale a 0x00 senza mai bloccarsi."
-                                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button x:Name="RepeatOneBtn" Content="+1 Ristampa Subito" Style="{StaticResource PrimaryButton}" Click="RepeatOne_Click" Margin="0,0,10,0"/>
-                            <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="8,4" Margin="0,0,8,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Copie:" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <TextBox x:Name="RepeatCountBox" Text="3" Width="38" BorderThickness="0" FontWeight="Bold" FontSize="13" TextAlignment="Center" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Border>
-                            <Button x:Name="RepeatNBtn" Content="Stampa N di Fila" Style="{StaticResource SecondaryButton}" Click="RepeatN_Click"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- Live Technical Log -->
-                <Border Grid.Row="3" Style="{StaticResource StudioCard}" Padding="14">
+                <!-- Clean Monospace USB Console -->
+                <Border Grid.Row="3" Style="{StaticResource MinimalCard}" Padding="14">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <Grid Grid.Row="0" Margin="0,0,0,6">
-                            <TextBlock Text="Log Diretto USB (Telemetria &amp; Pacchetti)" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <Button Content="Pulisci Log" Style="{StaticResource SecondaryButton}" Padding="8,3" FontSize="11" HorizontalAlignment="Right" Click="ClearLog_Click"/>
+                            <TextBlock Text="CONSOLE USB DIRETTA" Style="{StaticResource MicroLabel}" VerticalAlignment="Center"/>
+                            <Button Content="Pulisci" Style="{StaticResource SubtleButton}" Padding="9,3" FontSize="11" HorizontalAlignment="Right" Click="ClearLog_Click"/>
                         </Grid>
-                        <TextBox x:Name="PrintLogBox" Grid.Row="1" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                                 FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Background="#0F172A" Foreground="#E2E8F0"
-                                 BorderThickness="0" Padding="10" TextWrapping="Wrap"/>
+                        <TextBox x:Name="PrintLogBox" Grid.Row="1" IsReadOnly="True" VerticalScrollBarVisibility="Auto"
+                                 FontFamily="{StaticResource MonoFont}" FontSize="11" Background="#161614" Foreground="#E4E2DC"
+                                 BorderThickness="0" Padding="11" TextWrapping="Wrap"/>
                     </Grid>
                 </Border>
             </Grid>
         </Grid>
 
         <!-- ============================================================= -->
-        <!-- ROW 3: PERSISTENT BOTTOM WIZARD FOOTER                        -->
+        <!-- ROW 3: MINIMALIST BOTTOM NAVIGATION BAR                       -->
         <!-- ============================================================= -->
-        <Border Grid.Row="3" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+        <Border Grid.Row="3" Background="White" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="24,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -834,12 +891,12 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Button x:Name="BackStepBtn" Grid.Column="0" Content="← Indietro" Style="{StaticResource SecondaryButton}" MinWidth="120" Click="BackStep_Click"/>
+                <Button x:Name="BackStepBtn" Grid.Column="0" Content="← Indietro" Style="{StaticResource SubtleButton}" MinWidth="120" Click="BackStep_Click"/>
 
                 <TextBlock x:Name="FooterHintText" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           FontSize="12.5" Foreground="{StaticResource TextMutedBrush}"/>
+                           FontSize="12" Foreground="{StaticResource InkMutedBrush}"/>
 
-                <Button x:Name="NextStepBtn" Grid.Column="2" Content="Avanti →" Style="{StaticResource PrimaryButton}" MinWidth="140" Click="NextStep_Click"/>
+                <Button x:Name="NextStepBtn" Grid.Column="2" Content="Avanti →" Style="{StaticResource ObsidianButton}" MinWidth="150" Click="NextStep_Click"/>
             </Grid>
         </Border>
     </Grid>

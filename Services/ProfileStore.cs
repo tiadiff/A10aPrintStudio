@@ -27,6 +27,7 @@ public static class ProfileStore
                 if (loaded != null && loaded.Profiles.Count > 0)
                 {
                     EnsureDefaultProfilesPresent(loaded);
+                    RolloverDailyCounter(loaded);
                     return loaded;
                 }
             }
@@ -43,6 +44,7 @@ public static class ProfileStore
     {
         try
         {
+            RolloverDailyCounter(settings);
             string? dir = Path.GetDirectoryName(SettingsPath);
             if (!string.IsNullOrEmpty(dir))
             {
@@ -54,6 +56,36 @@ public static class ProfileStore
         catch
         {
             // Non-fatal persistence failure.
+        }
+    }
+
+    public static void RecordRecentPrint(AppSettings settings, RecentPrintRecord record, int printedItems)
+    {
+        RolloverDailyCounter(settings);
+        settings.PrintedTodayCount += Math.Max(1, printedItems);
+
+        if (record.FilePaths.Count > 0)
+        {
+            settings.RecentPrints.RemoveAll(r =>
+                r.FilePaths.SequenceEqual(record.FilePaths, StringComparer.OrdinalIgnoreCase) &&
+                r.ProfileId == record.ProfileId);
+            settings.RecentPrints.Insert(0, record);
+            if (settings.RecentPrints.Count > 8)
+            {
+                settings.RecentPrints.RemoveRange(8, settings.RecentPrints.Count - 8);
+            }
+        }
+
+        Save(settings);
+    }
+
+    private static void RolloverDailyCounter(AppSettings settings)
+    {
+        string today = DateTime.Today.ToString("yyyy-MM-dd");
+        if (settings.PrintedTodayDate != today)
+        {
+            settings.PrintedTodayDate = today;
+            settings.PrintedTodayCount = 0;
         }
     }
 

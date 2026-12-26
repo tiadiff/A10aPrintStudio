@@ -41,6 +41,29 @@ public static class MediaRenderer
         public double NaturalHeightMm { get; init; }
     }
 
+    public static PrintQueueItem CreateClipboardQueueItem(BitmapSource clipboardBitmap)
+    {
+        BitmapSource frozen = clipboardBitmap.IsFrozen ? clipboardBitmap : clipboardBitmap.Clone();
+        if (!frozen.IsFrozen) frozen.Freeze();
+
+        double dpiX = frozen.DpiX > 10 ? frozen.DpiX : 96.0;
+        double dpiY = frozen.DpiY > 10 ? frozen.DpiY : 96.0;
+        return new PrintQueueItem
+        {
+            CustomDisplayName = $"Appunti_{DateTime.Now:HHmmss}.png",
+            InMemoryBitmap = frozen,
+            IsPdf = false,
+            PageCount = 1,
+            SourceWidthPx = frozen.PixelWidth,
+            SourceHeightPx = frozen.PixelHeight,
+            SourceDpiX = dpiX,
+            SourceDpiY = dpiY,
+            NaturalWidthMm = frozen.PixelWidth * 25.4 / dpiX,
+            NaturalHeightMm = frozen.PixelHeight * 25.4 / dpiY,
+            Thumbnail = CreateThumbnail(frozen, 220)
+        };
+    }
+
     public static async Task<PrintQueueItem> LoadQueueItemAsync(string filePath)
     {
         string ext = Path.GetExtension(filePath).ToLowerInvariant();
@@ -70,14 +93,9 @@ public static class MediaRenderer
             };
         }
 
-        // Standard raster image (PNG, JPG, BMP, WEBP, GIF, TIFF)
         BitmapSource loaded = LoadImageFile(filePath);
         double dpiX = loaded.DpiX > 10 ? loaded.DpiX : 96.0;
         double dpiY = loaded.DpiY > 10 ? loaded.DpiY : 96.0;
-        double wMm = loaded.PixelWidth * 25.4 / dpiX;
-        double hMm = loaded.PixelHeight * 25.4 / dpiY;
-
-        BitmapSource thumbBmp = CreateThumbnail(loaded, 220);
 
         return new PrintQueueItem
         {
@@ -88,9 +106,9 @@ public static class MediaRenderer
             SourceHeightPx = loaded.PixelHeight,
             SourceDpiX = dpiX,
             SourceDpiY = dpiY,
-            NaturalWidthMm = wMm,
-            NaturalHeightMm = hMm,
-            Thumbnail = thumbBmp
+            NaturalWidthMm = loaded.PixelWidth * 25.4 / dpiX,
+            NaturalHeightMm = loaded.PixelHeight * 25.4 / dpiY,
+            Thumbnail = CreateThumbnail(loaded, 220)
         };
     }
 
@@ -140,7 +158,7 @@ public static class MediaRenderer
         }
 
         var rtb = RenderToBitmap(dv, HeadWidthPx, hPx);
-        (byte[] packet, BitmapSource monoPreview) = PackToPeriPage(rtb, density, 175, BinarizationMode.ThresholdSharp);
+        (byte[] packet, BitmapSource monoPreview) = PackToPeriPage(rtb, density, 175, 1.0, false, BinarizationMode.ThresholdSharp);
 
         return new RenderedPrintJob
         {
@@ -151,8 +169,7 @@ public static class MediaRenderer
             ContentLeftMm = 0,
             ContentRightMm = 200,
             LabelWidthMm = 200,
-            ItemCount = 1,
-            HasHorizontalOverflow = false
+            ItemCount = 1
         };
     }
 
@@ -161,12 +178,8 @@ public static class MediaRenderer
         PaperProfile profile,
         PrintLayoutOptions options)
     {
-        if (queue.Count == 0)
-        {
-            return [];
-        }
+        if (queue.Count == 0) return [];
 
-        // Expand queue items -> individual source pages (honoring page ranges, per-item copies, and global multiplier)
         var expanded = new List<SourcePageImage>();
         int globalMult = Math.Clamp(options.RepeatAllMultiplier, 1, 50);
 
@@ -177,18 +190,12 @@ public static class MediaRenderer
                 var pages = await LoadItemPagesAsync(item);
                 for (int c = 0; c < item.Copies; c++)
                 {
-                    foreach (var p in pages)
-                    {
-                        expanded.Add(p);
-                    }
+                    foreach (var p in pages) expanded.Add(p);
                 }
             }
         }
 
-        if (expanded.Count == 0)
-        {
-            return [];
-        }
+        if (expanded.Count == 0) return [];
 
         if (options.BatchMode == BatchMode.ContinuousStrip)
         {
@@ -198,13 +205,12 @@ public static class MediaRenderer
             return [ComposeSingleJob(expanded, title, profile, options)];
         }
 
-        // SeparateJobs or GuidedDuplexA4 -> one packet per page/copy
         var jobs = new List<RenderedPrintJob>(expanded.Count);
         for (int i = 0; i < expanded.Count; i++)
         {
             string title = options.BatchMode == BatchMode.GuidedDuplexA4
-                ? $"{(i % 2 == 0 ? "FRONTE" : "RETRO")} • {expanded[i].Label} ({i + 1}/{expanded.Count})"
-                : $"{expanded[i].Label} (copia {i + 1}/{expanded.Count})";
+                ? $"{(i % 2 == 0 ? "FRONTE" : "RETRO")} · {expanded[i].Label}"
+                : $"{expanded[i].Label} ({i + 1}/{expanded.Count})";
             jobs.Add(ComposeSingleJob([expanded[i]], title, profile, options));
         }
 
@@ -233,7 +239,7 @@ public static class MediaRenderer
             {
                 OrientationMode.Rotate90 => true,
                 OrientationMode.KeepOriginal => false,
-                _ => bmp.PixelWidth > bmp.PixelHeight // AutoBestFit: put long edge along roll feed
+                _ => bmp.PixelWidth > bmp.PixelHeight
             };
 
             if (shouldRotate)
@@ -251,10 +257,10 @@ public static class MediaRenderer
                 _ => profile.PrintableWidthMm
             };
 
-            // Never exceed physical thermal head width
             drawW = Math.Clamp(drawW, 5.0, HeadWidthMm);
             double drawH = drawW * aspect;
-            double xMm = profile.CenterXMm - (drawW / 2.0);
+            double targetCenter = profile.CenterXMm + options.HorizontalOffsetMm;
+            double xMm = targetCenter - (drawW / 2.0);
             double clampedX = Math.Clamp(xMm, 0.0, Math.Max(0.0, HeadWidthMm - drawW));
 
             placements.Add((bmp, clampedX, curY, drawW, drawH));
@@ -287,12 +293,7 @@ public static class MediaRenderer
             for (int i = 0; i < placements.Count; i++)
             {
                 var p = placements[i];
-                var rect = new Rect(
-                    p.XMm * PxPerMm,
-                    p.YMm * PxPerMm,
-                    p.WMm * PxPerMm,
-                    p.HMm * PxPerMm);
-                dc.DrawImage(p.Bitmap, rect);
+                dc.DrawImage(p.Bitmap, new Rect(p.XMm * PxPerMm, p.YMm * PxPerMm, p.WMm * PxPerMm, p.HMm * PxPerMm));
 
                 if (cutPen != null && i < placements.Count - 1)
                 {
@@ -305,19 +306,14 @@ public static class MediaRenderer
         }
 
         var rtb = RenderToBitmap(dv, HeadWidthPx, hPx);
-        (byte[] packet, BitmapSource monoPreview) = PackToPeriPage(rtb, options.Density, options.Threshold, options.BinarizationMode);
+        (byte[] packet, BitmapSource monoPreview) = PackToPeriPage(
+            rtb, options.Density, options.Threshold, options.Contrast, options.InvertColors, options.BinarizationMode);
 
-        // Check if printed pixels overflow outside physical paper edges
-        double marginTol = 0.6;
-        bool overflowLeft = minLeft < (profile.PaperLeftMm - marginTol);
-        bool overflowRight = maxRight > (profile.PaperRightMm + marginTol);
-        bool hasOverflow = overflowLeft || overflowRight;
-
-        string warning = string.Empty;
-        if (hasOverflow)
-        {
-            warning = $"Attenzione: l'etichetta ({minLeft:0.#}–{maxRight:0.#} mm) supera i bordi della carta configurata ({profile.PaperLeftMm:0.#}–{profile.PaperRightMm:0.#} mm). Riduci la larghezza o usa 'Adatta alla carta'.";
-        }
+        double tol = 0.6;
+        bool hasOverflow = minLeft < (profile.PaperLeftMm - tol) || maxRight > (profile.PaperRightMm + tol);
+        string warning = hasOverflow
+            ? $"Fuori bordo carta: stampa {minLeft:0.#}–{maxRight:0.#} mm vs carta {profile.PaperLeftMm:0.#}–{profile.PaperRightMm:0.#} mm. Trascina l'etichetta al centro o riduci la larghezza."
+            : string.Empty;
 
         return new RenderedPrintJob
         {
@@ -336,6 +332,20 @@ public static class MediaRenderer
 
     private static async Task<List<SourcePageImage>> LoadItemPagesAsync(PrintQueueItem item)
     {
+        if (item.InMemoryBitmap != null)
+        {
+            return
+            [
+                new SourcePageImage
+                {
+                    Label = item.FileName,
+                    Bitmap = item.InMemoryBitmap,
+                    NaturalWidthMm = item.NaturalWidthMm,
+                    NaturalHeightMm = item.NaturalHeightMm
+                }
+            ];
+        }
+
         if (!item.IsPdf)
         {
             var bmp = LoadImageFile(item.FilePath);
@@ -449,6 +459,8 @@ public static class MediaRenderer
         BitmapSource source,
         int density,
         int threshold,
+        double contrast,
+        bool invertColors,
         BinarizationMode mode)
     {
         int widthPx = source.PixelWidth;
@@ -460,6 +472,7 @@ public static class MediaRenderer
 
         byte[] raster = new byte[widthBytes * heightPx];
         byte[] previewBgra = new byte[stride * heightPx];
+        double clampedContrast = Math.Clamp(contrast, 0.5, 2.2);
 
         if (mode == BinarizationMode.FloydSteinbergDither)
         {
@@ -471,7 +484,7 @@ public static class MediaRenderer
                 for (int x = 0; x < widthPx; x++)
                 {
                     int idx = rowSrc + x * 4;
-                    lum[rowLum + x] = ComputeLuminanceOnWhite(bgra[idx + 2], bgra[idx + 1], bgra[idx], bgra[idx + 3]);
+                    lum[rowLum + x] = AdjustLuma(ComputeLuminanceOnWhite(bgra[idx + 2], bgra[idx + 1], bgra[idx], bgra[idx + 3]), clampedContrast, invertColors);
                 }
             }
 
@@ -485,15 +498,11 @@ public static class MediaRenderer
                 {
                     float oldVal = lum[rowLum + x];
                     bool isBlack = oldVal < cutoff;
-                    float newVal = isBlack ? 0f : 255f;
-                    float err = oldVal - newVal;
+                    float err = oldVal - (isBlack ? 0f : 255f);
 
-                    if (isBlack)
-                    {
-                        raster[rowDst + (x >> 3)] |= (byte)(0x80 >> (x & 7));
-                    }
+                    if (isBlack) raster[rowDst + (x >> 3)] |= (byte)(0x80 >> (x & 7));
 
-                    byte pCol = isBlack ? (byte)20 : (byte)255;
+                    byte pCol = isBlack ? (byte)22 : (byte)255;
                     int pIdx = rowPrev + x * 4;
                     previewBgra[pIdx] = pCol;
                     previewBgra[pIdx + 1] = pCol;
@@ -525,13 +534,10 @@ public static class MediaRenderer
                     for (int bit = 0; bit < 8; bit++)
                     {
                         int idx = rowSrc + (pxStart + bit) * 4;
-                        int luma = ComputeLuminanceOnWhite(bgra[idx + 2], bgra[idx + 1], bgra[idx], bgra[idx + 3]);
+                        int luma = AdjustLuma(ComputeLuminanceOnWhite(bgra[idx + 2], bgra[idx + 1], bgra[idx], bgra[idx + 3]), clampedContrast, invertColors);
                         bool isBlack = luma < cutoff;
-                        if (isBlack)
-                        {
-                            bOut |= (byte)(0x80 >> bit);
-                        }
-                        byte pCol = isBlack ? (byte)20 : (byte)255;
+                        if (isBlack) bOut |= (byte)(0x80 >> bit);
+                        byte pCol = isBlack ? (byte)22 : (byte)255;
                         previewBgra[idx] = pCol;
                         previewBgra[idx + 1] = pCol;
                         previewBgra[idx + 2] = pCol;
@@ -545,31 +551,25 @@ public static class MediaRenderer
         byte clampedDensity = (byte)Math.Clamp(density, 0, 4);
         byte[] header =
         [
-            0x10, 0xFF, 0xFE, 0x01,                 // Wake / Start session
-            0x10, 0xFF, 0x10, 0x03, 0x01,           // Roll paper mode (A10a iGap=4)
-            0x1B, 0x40, 0x00,                       // ESC @ init
-            0x10, 0xFF, 0x10, 0x00, clampedDensity, // Thermal density (0..4)
-            0x1B, 0x61, 0x01,                       // ESC a 1 (align center)
-            0x1D, 0x76, 0x30, 0x00,                 // GS v 0 raster command
+            0x10, 0xFF, 0xFE, 0x01,
+            0x10, 0xFF, 0x10, 0x03, 0x01,
+            0x1B, 0x40, 0x00,
+            0x10, 0xFF, 0x10, 0x00, clampedDensity,
+            0x1B, 0x61, 0x01,
+            0x1D, 0x76, 0x30, 0x00,
             (byte)(widthBytes & 0xFF),
             (byte)((widthBytes >> 8) & 0xFF),
             (byte)(heightPx & 0xFF),
             (byte)((heightPx >> 8) & 0xFF)
         ];
-
-        byte[] tail =
-        [
-            0x10, 0x50,                             // End-of-page roll advance
-            0x10, 0xFF, 0xFE, 0x45                  // Finalize / close session
-        ];
+        byte[] tail = [0x10, 0x50, 0x10, 0xFF, 0xFE, 0x45];
 
         byte[] packet = new byte[header.Length + raster.Length + tail.Length];
         System.Buffer.BlockCopy(header, 0, packet, 0, header.Length);
         System.Buffer.BlockCopy(raster, 0, packet, header.Length, raster.Length);
         System.Buffer.BlockCopy(tail, 0, packet, header.Length + raster.Length, tail.Length);
 
-        var previewBmp = BitmapSource.Create(
-            widthPx, heightPx, 96, 96, PixelFormats.Bgra32, null, previewBgra, stride);
+        var previewBmp = BitmapSource.Create(widthPx, heightPx, 96, 96, PixelFormats.Bgra32, null, previewBgra, stride);
         previewBmp.Freeze();
 
         return (packet, previewBmp);
@@ -584,5 +584,15 @@ public static class MediaRenderer
             b = (byte)((b * a + 255 * (255 - a)) / 255);
         }
         return (77 * r + 150 * g + 29 * b) >> 8;
+    }
+
+    private static int AdjustLuma(int luma, double contrast, bool invert)
+    {
+        if (Math.Abs(contrast - 1.0) > 0.01)
+        {
+            luma = (int)Math.Round((luma - 128.0) * contrast + 128.0);
+            luma = Math.Clamp(luma, 0, 255);
+        }
+        return invert ? 255 - luma : luma;
     }
 }

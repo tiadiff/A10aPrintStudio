@@ -1,18 +1,14 @@
-# A10a Print Studio
+# A10a Print Studio (v2.0)
 
-A Windows desktop WPF wizard for **A10a / PeriPage A4 portable thermal printers** (`VID_353D&PID_1341`) designed to eliminate Windows Print Spooler lockups, narrow-roll misalignment, blank prints, standby confusion, and multi-copy stalls.
+A Windows desktop WPF studio for **A10a / PeriPage A4 portable thermal printers** (`VID_353D&PID_1341`) styled with a clean **Apple / Braun / Teenage Engineering light minimalist** interface and built around direct-manipulation hardware simulation to eliminate Windows Print Spooler lockups, narrow-roll misalignment, blank prints, standby confusion, and multi-copy stalls.
 
-## Key Capabilities
+## Highlights
 
-- **Direct-USB Native Transport (Spooler Bypass):** Discovers the A10a via Win32 `GUID_DEVINTERFACE_USBPRINT` (`SetupDiGetClassDevs`) and writes native PeriPage raster packets (`10 FF FE 01 ... 1D 76 30 ... 10 50 10 FF FE 45`) directly in paced 4 KB chunks, bypassing `usbmon.dll`, Windows Print Spooler, and `ShippingPrinterUNI.dll`.
-- **Real-Time Firmware Telemetry:** Polls model (`10 FF 20 F0`), firmware (`10 FF 20 F1`), battery/charging state (`10 FF 50 F1`), and hardware status (`10 FF 40`) so you immediately know whether the printer is truly awake (`0x00 Ready`), busy (`0x04`/`0x01`), or in standby even when the USB charging LED stays lit.
-- **Standby Auto-Wait & Anti-Standby Heartbeat:** Keeps polling gently while idle and automatically waits for power-on before starting any print job.
-- **5-Step Guided Wizard UI:**
-  1. **Printer Diagnostics:** Live USB status, battery readout, hardware error guidance, and one-click legacy Windows queue cleanup.
-  2. **Paper Profiles & 1-Click Calibration:** Built-in presets for calibrated 55 mm adhesive rolls (`CenterX = 81.5 mm`), full A4 sheets (`204 mm`), 55 mm center, and 58 mm rolls, plus a visual 204 mm thermal head diagram and a one-click 0-200 mm calibration ruler calculator.
-  3. **File Queue & Multi-Copy Staging:** Drag-and-drop PNG, JPG, BMP, WEBP, and multi-page PDF files (rendered natively at 203 DPI via Windows WinRT `Windows.Data.Pdf`) with page range selection and per-item copy counters.
-  4. **Layout & True 1-Bit Thermal Preview:** Fit-to-paper, physical percentage scaling (`30%`, `50%`, `75%`, `90%`, `100%`, `150%`, `175%`, `250%`), exact width in mm, thermal density (`0-4`), crisp threshold or Floyd-Steinberg dithering, cut lines, and live horizontal overflow warnings.
-  5. **Direct Print, Guided A4 Duplex & Instant Repeat:** Supports continuous roll strips, sequential separate jobs with `0x00` confirmation between copies, guided Front/Back A4 duplex prompts, and one-click `+1` / `N`-copy repeat printing.
+- **Interactive A10a Physical Hardware Simulator:** Drag the paper roll directly across the simulated 204.2 mm A10a thermal slot, drag the orange left/right edge handles to match physical paper widths or calibration ruler readings, monitor real-time optical paper sensor coverage, and preview the `0-200 mm` calibration ruler right on the emerging strip.
+- **Interactive WYSIWYG Thermal Studio & Feed Simulation:** Inspect true 1-bit 203 DPI thermal dots with top/side millimeter rulers, drag labels horizontally with magnetic center snap, adjust thermal density (`0-4`), crisp threshold or Floyd-Steinberg dithering, contrast, and inversion, and run an **animated real-speed paper-feed simulation** before printing.
+- **Direct-USB Native Transport (Zero Spooler):** Discovers the A10a via Win32 `SetupDiGetClassDevs` (`GUID_DEVINTERFACE_USBPRINT`) and streams paced 4 KB PeriPage packets (`10 FF FE 01 ... 1D 76 30 ... 10 50 10 FF FE 45`) while verifying live `10 FF 40` hardware status (`0x00 Ready`) before and after every job.
+- **Always-On Hardware Telemetry Drawer & Anti-Standby:** Shows true USB online/standby state, battery percentage, charging status, and firmware code in the header capsule, with one-click legacy Windows Spooler cleanup and automatic standby wake waiting.
+- **Zero-Friction Workflows:** Quick-start scenario cards (55 mm calibrated roll, full A4 manual, A4 percentage scaling), `Ctrl+V` clipboard image paste, multi-page WinRT PDF rendering, 1-click Recent Print history replay, guided Front/Back A4 duplex prompts, continuous repeat loop with tear-off countdown, and mid-batch USB disconnect resume.
 
 ## Build & Run
 
@@ -22,4 +18,4 @@ Requires the **.NET 8 SDK** on Windows 10/11.
 dotnet build A10aPrintStudio.csproj -c Release
 ```
 
-Or double-click `Launch-A10a-Print-Studio.bat` (you can also drag image or PDF files directly onto the `.bat` or `.exe` to jump straight to the preview step).
+Launch via `Launch-A10a-Print-Studio.bat` (or drag PNG/JPG/PDF files directly onto the `.bat` or `.exe` to open straight into the interactive layout preview).

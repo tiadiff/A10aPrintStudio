@@ -12,8 +12,11 @@ public sealed class PrintQueueItem : INotifyPropertyChanged
 
     public string Id { get; } = Guid.NewGuid().ToString("N");
     public string FilePath { get; init; } = string.Empty;
-    public string FileName => Path.GetFileName(FilePath);
+    public string CustomDisplayName { get; init; } = string.Empty;
+    public BitmapSource? InMemoryBitmap { get; init; }
+    public string FileName => !string.IsNullOrEmpty(CustomDisplayName) ? CustomDisplayName : Path.GetFileName(FilePath);
     public bool IsPdf { get; init; }
+    public bool IsClipboard => InMemoryBitmap != null;
     public int PageCount { get; init; } = 1;
     public int SourceWidthPx { get; init; }
     public int SourceHeightPx { get; init; }
@@ -53,27 +56,26 @@ public sealed class PrintQueueItem : INotifyPropertyChanged
         }
     }
 
-    public string TypeBadge => IsPdf ? $"PDF ({PageCount} pag.)" : Path.GetExtension(FilePath).TrimStart('.').ToUpperInvariant();
+    public string TypeBadge => IsClipboard
+        ? "APPUNTI"
+        : IsPdf ? $"PDF · {PageCount}p" : Path.GetExtension(FilePath).TrimStart('.').ToUpperInvariant();
 
     public string MetaSummary
     {
         get
         {
-            string dim = $"{NaturalWidthMm:0.#} × {NaturalHeightMm:0.#} mm ({SourceWidthPx}×{SourceHeightPx} px)";
+            string dim = $"{NaturalWidthMm:0.#} × {NaturalHeightMm:0.#} mm";
             if (IsPdf)
             {
-                return $"{PageCount} pag. • Pagine: {PageRange} • {dim}";
+                return $"{PageCount} pag. · {PageRange} · {dim}";
             }
-            return $"{dim} • {SourceDpiX:0} DPI";
+            return $"{dim} · {SourceWidthPx}×{SourceHeightPx} px";
         }
     }
 
     public List<int> ResolvePageIndices()
     {
-        if (!IsPdf || PageCount <= 1)
-        {
-            return [0];
-        }
+        if (!IsPdf || PageCount <= 1) return [0];
 
         if (string.IsNullOrWhiteSpace(PageRange) ||
             PageRange.Equals("Tutte", StringComparison.OrdinalIgnoreCase) ||
@@ -93,16 +95,12 @@ public sealed class PrintQueueItem : INotifyPropertyChanged
                 {
                     int lo = Math.Clamp(Math.Min(start, end), 1, PageCount);
                     int hi = Math.Clamp(Math.Max(start, end), 1, PageCount);
-                    for (int p = lo; p <= hi; p++)
-                    {
-                        pages.Add(p - 1);
-                    }
+                    for (int p = lo; p <= hi; p++) pages.Add(p - 1);
                 }
             }
             else if (int.TryParse(token, out int single))
             {
-                int clamped = Math.Clamp(single, 1, PageCount);
-                pages.Add(clamped - 1);
+                pages.Add(Math.Clamp(single, 1, PageCount) - 1);
             }
         }
 

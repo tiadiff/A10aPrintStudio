@@ -4,6 +4,10 @@ namespace A10aPrintStudio.Models;
 
 public sealed class PaperProfile
 {
+    // Empirical optical paper sensor sweet-spot zone on A10a (204.2 mm thermal head)
+    public const double SensorZoneLeftMm = 74.0;
+    public const double SensorZoneRightMm = 128.0;
+
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "Nuovo Profilo";
     public string Description { get; set; } = string.Empty;
@@ -23,9 +27,13 @@ public sealed class PaperProfile
     public double PaperRightMm => Math.Min(204.2, CenterXMm + (PaperWidthMm / 2.0));
 
     [JsonIgnore]
+    public bool CoversOpticalSensor =>
+        PaperRightMm >= SensorZoneLeftMm && PaperLeftMm <= SensorZoneRightMm;
+
+    [JsonIgnore]
     public string SummaryLine => IsA4Full
-        ? $"A4 intero ({PaperWidthMm:0.#} mm) • Centro {CenterXMm:0.#} mm"
-        : $"Rotolo {PaperWidthMm:0.#} mm (area utile {PrintableWidthMm:0.#} mm) • Centro X={CenterXMm:0.#} mm";
+        ? $"A4 • {PaperWidthMm:0.#} mm"
+        : $"Rotolo {PaperWidthMm:0.#} mm • X={CenterXMm:0.#} mm";
 
     public PaperProfile Clone() => new()
     {
@@ -47,8 +55,8 @@ public sealed class PaperProfile
         new PaperProfile
         {
             Id = "roll-55-calibrated-green",
-            Name = "Rotolo Adesivo 55 mm (Posizione Calibrata)",
-            Description = "Calibrato sul segno verde della tua A10a: rotolo 55 mm centrato a X=81,5 mm, margine sicuro ~5 mm per lato.",
+            Name = "Rotolo 55 mm • Calibrato",
+            Description = "Posizione sul segno verde (X=81,5 mm, area utile 44 mm).",
             IsA4Full = false,
             PaperWidthMm = 55.0,
             PrintableWidthMm = 44.0,
@@ -61,8 +69,8 @@ public sealed class PaperProfile
         new PaperProfile
         {
             Id = "a4-full",
-            Name = "Foglio A4 Intero (210 × 297 mm)",
-            Description = "Tutta la testina termica da 204 mm per documenti, manuali fronte/retro o stampe in scala percentuale su A4.",
+            Name = "Foglio A4 • 204 mm",
+            Description = "Tutta la testina termica per documenti, manuali e scale %.",
             IsA4Full = true,
             PaperWidthMm = 204.2,
             PrintableWidthMm = 204.0,
@@ -75,8 +83,8 @@ public sealed class PaperProfile
         new PaperProfile
         {
             Id = "roll-55-center",
-            Name = "Rotolo Adesivo 55 mm (Centro Fessura)",
-            Description = "Rotolo 55 mm centrato esattamente al centro della fessura A4 (X=102,1 mm).",
+            Name = "Rotolo 55 mm • Centro",
+            Description = "Rotolo 55 mm centrato nella fessura A4 (X=102,1 mm).",
             IsA4Full = false,
             PaperWidthMm = 55.0,
             PrintableWidthMm = 44.0,
@@ -89,8 +97,8 @@ public sealed class PaperProfile
         new PaperProfile
         {
             Id = "roll-58-center",
-            Name = "Rotolo Termico 58 mm (Centro)",
-            Description = "Classico rotolo scontrini/etichette da 58 mm centrato a X=102,1 mm (area utile 48 mm).",
+            Name = "Rotolo 58 mm • Scontrini",
+            Description = "Rotolo termico 58 mm centrato (area utile 48 mm).",
             IsA4Full = false,
             PaperWidthMm = 58.0,
             PrintableWidthMm = 48.0,
