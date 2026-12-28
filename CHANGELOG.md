@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28
+
+### Added
+
+- Published A10a Print Studio v2.0.0 with application icon, MIT license, UI screenshots, and SEO-focused English README for A10a and PeriPage A4 portable thermal printers.
+
 ## 2026-12-26
 
 ### Added

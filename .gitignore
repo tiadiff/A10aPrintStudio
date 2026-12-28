@@ -5,3 +5,5 @@ obj/
 *.suo
 *.log
 *.tmp
+*.lnk
+desktop.ini
