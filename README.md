@@ -44,11 +44,13 @@ If you purchased an affordable **inkless portable A4 / mini thermal printer** on
 
 ## Quick Start (Download Pre-Built Windows App)
 
-1. Go to the **[Latest GitHub Release](https://github.com/tiadiff/A10aPrintStudio/releases/latest)** and download `v2.0.0.zip`.
+1. Go to the **[Latest GitHub Release](https://github.com/tiadiff/A10aPrintStudio/releases/latest)** and download the ZIP file.
 2. Extract the archive to any folder on your Windows 10 or Windows 11 PC.
 3. Plug your A10a / PeriPage A4 printer into USB and hold the power button for 2–3 seconds to wake it from standby.
 4. Run **`A10aPrintStudio.exe`** (requires the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) on Windows).
 5. **Pro tip:** Drag and drop any `.png`, `.jpg`, or `.pdf` file directly onto `A10aPrintStudio.exe` (or `Launch-A10a-Print-Studio.bat`) to jump straight into the interactive 203 DPI layout preview.
+
+The interface is in Italian. The buttons named in this page are written as they appear in the app.
 
 ---
 
